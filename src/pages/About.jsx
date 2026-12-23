@@ -1,0 +1,28 @@
+import { ArrowUpRight } from 'lucide-react'
+import { site } from '../data/site'
+export default function About() {
+  return (<><title>About</title><div className="max-w-3xl"><h1 className="font-serif text-5xl font-medium">About</h1>
+    <p className="font-serif text-xl leading-relaxed mt-8 whitespace-pre-line">{site.bio}</p>
+    <h2 className="font-serif text-3xl mt-12">Education</h2>
+    <ul className="mt-4">{site.education.map((e) => (
+      <li key={e.degree} className="border-t border-line py-3 flex flex-wrap items-baseline justify-between gap-x-6">
+        <span><span className="text-ink">{e.degree}</span><span className="text-muted">, {e.school}</span></span>
+        {e.dates && <span className="text-sm text-muted">{e.dates}</span>}
+      </li>))}</ul>
+    <h2 className="font-serif text-3xl mt-12">Skills</h2>
+    <ul className="mt-4">{site.skills.map((g) => (
+      <li key={g.group} className="border-t border-line py-3 sm:grid sm:grid-cols-[200px_1fr] sm:gap-x-6">
+        <span className="text-ink">{g.group}</span>
+        <span className="block mt-1 sm:mt-0 text-muted">{g.items.map((s, i) => (
+          <span key={s} className="inline-block">{s}{i < g.items.length - 1 && <span aria-hidden="true" className="mx-2 text-violet">·</span>}</span>))}</span>
+      </li>))}</ul>
+    <h2 className="font-serif text-3xl mt-12">Links</h2>
+    <ul className="mt-6 flex flex-col gap-6 sm:flex-row sm:gap-0">{[['GitHub', site.github], ['LinkedIn', site.linkedin], ['Portfolio', site.portfolio]].filter(([, url]) => url).map(([label, url], i) => (
+      <li key={label} className={`sm:px-7 ${i === 0 ? 'sm:pl-0' : 'sm:border-l sm:border-line'}`}>
+        <a href={url} target="_blank" rel="noopener noreferrer" className="group inline-block pb-2 no-underline">
+          <span className="flex items-center gap-2 text-lg text-ink">{label}<ArrowUpRight size={16} aria-hidden="true" className="text-accent transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" /></span>
+          <span className="mt-1 block break-all font-mono text-sm text-muted">{url.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '')}</span>
+        </a>
+      </li>))}</ul>
+  </div></>)
+}

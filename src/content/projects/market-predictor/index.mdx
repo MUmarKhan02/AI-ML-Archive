@@ -1,0 +1,419 @@
+---
+title: "Market Predictor"
+description: "A stock and crypto forecasting app (Next.js and FastAPI) that sets every model against a plain “no change” guess, with the walk-forward experiments behind it written up as research."
+category: independent
+type: application
+status: Runs locally
+visual: chart
+thumbnail: ./images/logo.webp
+thumbnailFit: contain
+technologies:
+  [Python, scikit-learn, PyTorch, arch, yfinance, FastAPI, Next.js, Recharts]
+featured: false
+date: "December 2026"
+github: https://github.com/MUmarKhan02/Market-Predictor
+report: /reports/market-predictor-experiment-notes.pdf
+facts:
+  - { label: App, value: "Next.js and React front end, FastAPI model service" }
+  - {
+      label: Models,
+      value: "Gradient boosting, ridge, random forest, HAR, GARCH, LSTM",
+    }
+  - { label: Data, value: "Yahoo Finance, 12 stocks and ETFs and 6 coins" }
+  - {
+      label: Research,
+      value: "Walk-forward tests of return direction and volatility",
+    }
+---
+
+import volatilityComparison from "./images/volatility-comparison.webp";
+import appAapl from "./images/app-aapl-gradient-boosting.webp";
+import appAaplRidge from "./images/app-aapl-ridge.webp";
+import appAaplNoChange from "./images/app-aapl-no-change.webp";
+import appBtc from "./images/app-btc-gradient-boosting.webp";
+import appBtcRidge from "./images/app-btc-ridge.webp";
+import appBtcNoChange from "./images/app-btc-no-change.webp";
+
+## Overview
+
+Market Predictor is a stock and crypto forecasting app. You pick a ticker and it shows price forecasts from several models beside a plain “no change” guess, a weekly swing estimate and a backtest, and it warns you when a model did not beat that baseline in past testing. The front end is Next.js and React with Recharts, and the models run in a Python (FastAPI) service.
+
+Behind the app is a set of walk-forward experiments on whether daily data can forecast price direction or volatility. They are written up further down the page as the research behind the app.
+
+<Callout title="The research in one line">
+  Direction, not reliably: no machine learning model clearly beat a “no change”
+  guess. Volatility, yes: the best models cut error by roughly 20 to 26% against
+  “last week’s volatility”. But complex models added little or nothing over HAR,
+  a simple linear model. This is educational work, not financial advice.
+</Callout>
+
+## What the app does
+
+<FeatureGrid>
+  <Feature
+    title="Stocks and crypto"
+    text="Switch between stocks and crypto, search for a ticker or pick a preset, and see the price, 52 week range, moving average and RSI."
+  />
+  <Feature
+    title="Model forecasts"
+    text="Gradient boosting, ridge, random forest and momentum forecasts for 1 week, 2 weeks or 1 month, compared on one chart and table against “no change”."
+  />
+  <Feature
+    title="Honest warnings"
+    text="Every forecast shows its past test error, and the app warns when a model did not beat “no change” so the forecast should not be acted on."
+  />
+  <Feature
+    title="Swing estimate"
+    text="A weekly estimate of how big the move will be, not its direction, from ridge for stocks and HAR for crypto, beside Last week and an LSTM. Its range is scaled so that about 8 in 10 past moves fall inside."
+  />
+  <Feature
+    title="Backtest"
+    text="A long-or-cash gradient boosting strategy with non-overlapping trades and a 0.1% cost per round trip, plotted against buy and hold."
+  />
+</FeatureGrid>
+
+## How it works
+
+<Pipeline
+  steps={[
+    { title: "Fetch", text: "yfinance daily bars, about 6 years" },
+    {
+      title: "Model",
+      text: "Return and volatility models trained on past data",
+    },
+    {
+      title: "Serve",
+      text: "A FastAPI service with search, asset, predict and volatility endpoints",
+    },
+    { title: "Proxy", text: "A Next.js API route with per-IP rate limits" },
+    { title: "Show", text: "React and Recharts charts, tables and backtest" },
+  ]}
+  n={1}
+  caption="How a request moves through the app."
+/>
+
+Choosing a horizon (1W, 2W or 1M) and pressing Train & predict trains the models on that ticker’s history and draws the forecast. The first run for a ticker takes longer.
+
+## Background
+
+The project began as a React app that used an LLM API to search for prices. It was labelled CNN+LSTM, but its training loss curve was random numbers rather than a trained network. It was rebuilt with real data and real models: a React (Next.js) front end and a Python (FastAPI) model service. This archive entry covers the rebuilt version, with the app first and the experiments as the research behind it.
+
+## Screens
+
+### Stocks (AAPL)
+
+<Screenshot
+  src={appAapl}
+  alt="The Market Predictor app showing AAPL with the gradient boosting forecast selected"
+  n={2}
+  caption="Gradient boosting. The app warns that the model did not beat “no change” in past testing, and shows a likely range that held 69.8% of the time. The backtest compares the strategy with buy and hold after costs."
+/>
+
+<Screenshot
+  src={appAaplRidge}
+  alt="The Market Predictor app showing AAPL with the ridge forecast selected"
+  n={3}
+  caption="Ridge. The same warning appears, because its average error of 3.0% is above the 2.9% of “no change”. The swing table on the left shows each model’s estimate and its test error."
+/>
+
+<Screenshot
+  src={appAaplNoChange}
+  alt="The Market Predictor app showing AAPL with the no change baseline selected"
+  n={4}
+  caption="No change, the baseline every other model is judged against. The note under the table gives the direction score for always guessing “up”, which is the score to beat."
+/>
+
+### Crypto (BTC)
+
+<Screenshot
+  src={appBtc}
+  alt="The Market Predictor app showing BTC with the gradient boosting forecast selected"
+  n={5}
+  caption="Gradient boosting on BTC. Its average error of 5.5% is worse than the 4.8% of “no change”, so the app warns against acting on it, and its likely range held 74.5% of the time."
+/>
+
+<Screenshot
+  src={appBtcRidge}
+  alt="The Market Predictor app showing BTC with the ridge forecast selected"
+  n={6}
+  caption="Ridge on BTC. The swing estimate comes from HAR for crypto, beside Last week, ridge and the LSTM."
+/>
+
+<Screenshot
+  src={appBtcNoChange}
+  alt="The Market Predictor app showing BTC with the no change baseline selected"
+  n={7}
+  caption="No change on BTC. In the backtest, the gradient boosting strategy ends well behind buy and hold."
+/>
+
+## Run it
+
+```bash
+pip install -r ml/requirements.txt
+pip install torch                 # for the LSTM
+python ml/train_lstm.py           # once
+python -m uvicorn api:app --app-dir ml --port 8000
+```
+
+In a second terminal:
+
+```bash
+npm install
+npm run dev
+```
+
+Then open http://localhost:3000. No API keys are needed.
+
+## Research behind the app
+
+The experiments ask whether daily market data can forecast next week’s price direction or volatility, using the same kinds of models the app shows. What follows is the write-up, and the full notes are linked as the report.
+
+### Setup
+
+<MetricsTable
+  columns={["Item", "Value"]}
+  rows={[
+    ["Source", "Yahoo Finance daily bars via yfinance, adjusted prices"],
+    ["History", "About 6 years; the unfinished current day is dropped"],
+    [
+      "Stocks and ETFs (12)",
+      "AAPL, MSFT, NVDA, AMZN, GOOGL, META, TSLA, AMD, JPM, XOM, KO, SPY",
+    ],
+    ["Crypto (6)", "BTC, ETH, SOL, XRP, ADA, DOGE"],
+    ["Horizon", "5 trading days (stocks), 7 days (crypto)"],
+    [
+      "Metric",
+      "Mean absolute error (MAE) of the log return or log volatility, lower is better",
+    ],
+  ]}
+  n={8}
+  caption="Data and prediction targets."
+/>
+
+#### Evaluation protocol
+
+- **Walk-forward:** 5 folds, always training on the past and testing on what follows.
+- **Gap:** equal to the horizon, so training targets do not overlap test data.
+- **Pooled splits:** by date, so no ticker’s future reaches another ticker’s training rows.
+- **Held-out year:** the latest 365 days, scored with a separate flag after development.
+- **Scaling:** fitted on training data only for ridge and the LSTM.
+
+#### Features
+
+- **Returns:** log returns over 1, 5, 10 and 20 days.
+- **Price state:** 10 and 20 day volatility, 14 day RSI, distance from the 20 and 50 day averages, and position in the 252 bar range.
+- **Volume:** 20 day z-score.
+- **Market context:** SPY (stocks) or BTC (crypto) returns over 1, 5 and 20 days and 20 day volatility. Stocks also get the VIX level and its 5 day change.
+- **Volatility inputs:** realised volatility over 1, 5 and 22 days, plus an exponentially weighted average.
+
+#### Models
+
+<MetricsTable
+  columns={["Model", "Settings"]}
+  rows={[
+    [
+      "Gradient boosting (per ticker)",
+      "Quantiles 0.1, 0.5, 0.9; depth 3; learning rate 0.03; 150 iterations; min leaf 30",
+    ],
+    [
+      "Gradient boosting (pooled)",
+      "Absolute error loss; depth 3; learning rate 0.03; 150 iterations; min leaf 100",
+    ],
+    ["Ridge", "alpha 10, mean imputation, standardised inputs"],
+    ["Random forest", "100 trees, min leaf 30"],
+    ["HAR", "Linear regression on 1, 5 and 22 day log volatility"],
+    ["EWMA", "Smoothing factor 0.06 on squared returns"],
+    [
+      "GARCH(1,1)",
+      "Constant mean, fitted per ticker on training dates, parameters then held fixed",
+    ],
+    [
+      "LSTM",
+      "1 layer, 32 units, dropout 0.2, 22 day window; Adam, learning rate 0.001, weight decay 0.0001, batch 128, L1 loss, up to 40 epochs, patience 5 on the latest 15% of training dates, seeds 0, 1, 2",
+    ],
+  ]}
+  n={9}
+  caption="Model settings."
+/>
+
+### Experiment 1: returns, one model per ticker
+
+Average over all 18 tickers. This run used the whole history, including the latest year.
+
+<MetricsTable
+  columns={["Model", "MAE", "Direction accuracy", "Tickers beating no change"]}
+  rows={[
+    ["No change", "0.0481", "n/a", "n/a"],
+    ["Gradient boosting", "0.0530", "50.2%", "0 of 18"],
+    ["Random forest", "0.0532", "49.9%", "0 of 18"],
+    ["Ridge", "0.0542", "49.0%", "0 of 18"],
+    ["Momentum", "0.0699", "49.9%", "0 of 18"],
+  ]}
+  n={10}
+  caption="One model per ticker, averaged over all 18 tickers."
+/>
+
+No model beat “no change” on any ticker.
+
+### Experiment 2: returns, pooled with market context
+
+Hypothesis: more training data and market inputs would help. Values are MAE.
+
+<MetricsTable
+  columns={["Setup (development)", "No change", "Boosting", "Ridge", "Forest"]}
+  rows={[
+    ["Stocks, own price", "0.0354", "0.0363", "0.0363", "0.0370"],
+    ["Stocks, plus market", "0.0354", "0.0373", "0.0380", "0.0389"],
+    ["Crypto, own price", "0.0775", "0.0805", "0.0807", "0.0846"],
+    ["Crypto, plus market", "0.0775", "0.0859", "0.0856", "0.0951"],
+  ]}
+  n={11}
+  caption="Pooled return models on development data."
+/>
+
+<MetricsTable
+  columns={[
+    "Setup (held-out year)",
+    "No change",
+    "Boosting",
+    "Ridge",
+    "Forest",
+  ]}
+  rows={[
+    ["Stocks, own price", "0.0381", "0.0381", "0.0381", "0.0387"],
+    ["Stocks, plus market", "0.0381", "0.0384", "0.0382", "0.0395"],
+    ["Crypto, own price", "0.0637", "0.0640", "0.0643", "0.0673"],
+    ["Crypto, plus market", "0.0637", "0.0662", "0.0635", "0.0708"],
+  ]}
+  n={12}
+  caption="The same experiment on the held-out year."
+/>
+
+Market inputs made development results worse. The one held-out “win” (crypto ridge, 0.0635 against 0.0637) is too small to mean anything. In development, direction accuracy was about 49 to 52%, while always guessing “up” scored 57% on stocks and 49% on crypto.
+
+A useful check: on pure random noise, one model still “beat” no change on 3 of 3 tickers by a tiny margin, so very small gains were not trusted.
+
+### Experiment 3: volatility
+
+The target is the log of realised volatility over the next week. Values are MAE.
+
+<MetricsTable
+  columns={["Model (development)", "Stocks", "Crypto"]}
+  rows={[
+    ["Last week", "0.4659", "0.5062"],
+    ["EWMA", "0.3987", "0.4253"],
+    ["HAR", "0.3767", "0.3996"],
+    ["GARCH", "0.4280", "0.5083"],
+    ["GARCH, bias calibrated", "0.3722", "0.4058"],
+    ["Ridge", "0.3655", "0.4058"],
+    ["Gradient boosting", "0.3713", "0.4109"],
+    ["Random forest", "0.3710", "0.4182"],
+    ["LSTM, 3 seed average", "0.3693", "0.4063"],
+  ]}
+  n={13}
+  caption="Volatility models on development data."
+/>
+
+<MetricsTable
+  columns={["Model (latest year)", "Stocks", "Crypto"]}
+  rows={[
+    ["Last week", "0.4863", "0.5421"],
+    ["EWMA", "0.4009", "0.4320"],
+    ["HAR", "0.3919", "0.4031"],
+    ["Ridge", "0.3794", "0.3982"],
+    ["Gradient boosting", "0.3869", "0.3984"],
+    ["Random forest", "0.3857", "0.4152"],
+  ]}
+  n={14}
+  caption="The latest year. GARCH and the LSTM were not scored on it."
+/>
+
+Ridge (stocks) and HAR (crypto) were chosen on development data before the latest-year run, and they are the models behind the app’s headline estimate.
+
+<Screenshot
+  src={volatilityComparison}
+  alt="Bar chart of stocks volatility error for each model, with percentages against HAR"
+  n={15}
+  caption="The app’s comparison chart for stocks volatility on development data, with percentages against HAR."
+/>
+
+### Experiment 4: ablation and significance
+
+Where does ridge’s edge over HAR on stocks come from? Ranges are 95% block bootstrap intervals (20 day blocks, 2,000 resamples, tickers averaged per day). Negative differences are better than HAR.
+
+<MetricsTable
+  columns={["Variant", "MAE", "Difference from HAR", "95% range"]}
+  rows={[
+    ["HAR", "0.3767", "baseline", "n/a"],
+    ["Ridge, all inputs", "0.3655", "-0.0112", "-0.0240 to 0.0014"],
+    ["Ridge, no VIX", "0.3668", "-0.0099", "-0.0216 to 0.0013"],
+    ["Ridge, no market data", "0.3680", "-0.0087", "-0.0194 to 0.0019"],
+    ["Ridge, HAR inputs only", "0.3767", "0.0000", "-0.0000 to 0.0001"],
+    ["HAR plus VIX", "0.3697", "-0.0070", "-0.0141 to -0.0003"],
+  ]}
+  n={16}
+  caption="Stocks, development data."
+/>
+
+Ridge’s 3% edge is not statistically clear, and it comes mainly from extra price and volume inputs rather than from the ridge method.
+
+#### LSTM seed results
+
+<MetricsTable
+  columns={["Run", "Stocks MAE", "Crypto MAE"]}
+  rows={[
+    ["Seed 0", "0.3785", "0.4073"],
+    ["Seed 1", "0.3711", "0.4065"],
+    ["Seed 2", "0.3743", "0.4080"],
+    ["Average of predictions", "0.3693", "0.4063"],
+  ]}
+  n={17}
+  caption="Three LSTM seeds, and the average of their predictions."
+/>
+
+Against HAR, the averaged LSTM differs by -0.0074 on stocks (range -0.0161 to 0.0001) and +0.0067 on crypto (range -0.0034 to 0.0179). Neither is clear. The seed spread shows why one run is not enough.
+
+### A debugging episode: GARCH
+
+1. The first GARCH run scored 0.7535 on stocks, far worse than even the naive baseline.
+2. Full-history fits looked normal: all converged, with forecasts 1.15 to 1.30 times what happened.
+3. A per-fold check showed the problem in the walk-forward periods, with META forecasts over 2 times too high. Early folds gave a per-ticker model little history.
+4. Giving GARCH each ticker’s full earlier history, still only past data, brought it to 0.4280.
+
+GARCH also targets average variance, while the score is on log volatility, so a bias-calibrated version is reported as well.
+
+### Live forecast log
+
+`ml/log_live.py` records the Last week, HAR and ridge forecasts before the outcomes are known, and scores them later. The first batch (18 forecasts) was logged on 23 December 2026 using data through 21 December, so one day of its window had already passed. Nothing is scored yet, and there will be no conclusions until at least 8 to 12 weeks are scored.
+
+### Limitations
+
+- Tickers were hand-picked from large surviving names, so results may not carry over to others.
+- The latest year had already been used for the return experiments before the volatility ones, so it is not a fully fresh test.
+- GARCH was given more price history after its first result looked badly off.
+- Several models were compared, and the intervals do not correct for that.
+- No data snapshot was saved. Yahoo revises adjusted prices, so reruns can differ slightly.
+- The app’s swing range is calibrated on past data, and its coverage has not been tested out of sample.
+- Educational work, not financial advice.
+
+### Next steps
+
+- Keep the weekly live log and report it after 8 to 12 weeks.
+- Save a data snapshot so results can be reproduced.
+- Test the swing range’s coverage on unseen data.
+
+### Reproduce the experiments
+
+<MetricsTable
+  columns={["Script", "What it does"]}
+  rows={[
+    ["ml/evaluate.py", "Return models, one per ticker"],
+    ["ml/pooled.py", "Pooled return models (--final for the held-out year)"],
+    ["ml/volatility.py", "Volatility models (--final for the latest year)"],
+    ["ml/ablation.py", "Ablation and confidence intervals"],
+    ["ml/lstm.py", "LSTM evaluation"],
+    ["ml/log_live.py", "Log and score live forecasts (weekly)"],
+  ]}
+  n={18}
+  caption="Scripts that reproduce each experiment."
+/>

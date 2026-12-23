@@ -1,0 +1,183 @@
+---
+title: K-Means Market Basket Analysis
+description: "A revenue-based K-Means pre-filter for Apriori: about 10x faster at 100,000 lines (roughly 7 hours down to 45 minutes) with similar rule value."
+category: academic
+visual: basket
+thumbnail: ./images/execution-time.webp
+thumbnailFit: contain
+technologies: [Java, K-Means, Apriori]
+featured: false
+date: "April 2024"
+github: https://github.com/MUmarKhan02/Market-Basket-Analysis-Machine-Learning
+report: /reports/market-basket-analysis-report.pdf
+facts:
+  - { label: Task, value: "Speeding up association rule mining" }
+  - { label: Method, value: "K-Means pre-filter + Apriori (Java)" }
+  - { label: Data, value: "Kaggle retail data, 131,706 rows" }
+---
+
+import activity from "./images/activity-diagram.webp";
+import executionTime from "./images/execution-time.webp";
+import topValue from "./images/top-100-value.webp";
+
+## Overview
+
+A two-person capstone project with my partner Noah Adams, written up as a final project report in April 2024. We use K-Means as a pre-processing step for association rule mining. Items are clustered on their own revenue and the revenue of the items bought alongside them, the lowest-value cluster is dropped, and Apriori runs on what is left. Both algorithms are written from scratch in Java 19, with no external libraries.
+
+## Problem statement
+
+Association rule mining is expensive. Finding every itemset above a minimum support is NP-hard, and Apriori's worst case grows as 2 to the power of m, where m is the number of distinct items. On large transaction sets, plain Apriori becomes impractical. The question here was whether data that is unlikely to produce valuable rules can be removed first, so that Apriori runs faster without losing the rules a business cares about.
+
+## Background and motivation
+
+- **Apriori** (Agrawal and Srikant, 1994) builds itemsets level by level. It generates candidates, prunes any whose subsets are not frequent, and counts support for the rest.
+- **Lloyd's algorithm** approximates K-Means by assigning points to the nearest centroid and recomputing centroids until they settle.
+- **Earlier work** by Kanhere et al. (2021) clustered items on frequency and average price and removed the low-frequency cluster. The report notes that it cut execution time only slightly and was designed for one dataset.
+- **A different value measure.** Support assumes that a frequent connection is an insightful one. The report instead estimates the revenue an association could bring in. For each item in a rule, take the summed average revenue per unit of the other items in the rule, multiply it by the units of that item sold, and add the results over all items in the rule.
+
+<MetricsTable
+  columns={[
+    "Item",
+    "Other items: average revenue per unit",
+    "Units sold",
+    "Estimated value",
+  ]}
+  rows={[
+    ["Bread", "$6", "5,000", "$30,000"],
+    ["Milk", "$5", "3,000", "$15,000"],
+    ["Butter", "$7", "4,000", "$28,000"],
+    ["Total for the rule", "", "", "$73,000"],
+  ]}
+  caption="The report's worked example for a rule linking Bread, Milk and Butter. The items and numbers are illustrative."
+/>
+
+## Dataset
+
+Retail transaction data from Kaggle with 131,706 rows. The columns are Date, Customer_ID, Transaction_ID, SKU_Category, SKU, Quantity and Sales_Amount, and each row is one item in a purchase. It includes quantities and prices, so item revenue can be computed. Items appear only as SKU codes, so there is no way to tell which real products a rule links.
+
+## Data preprocessing
+
+The CSV columns are mapped into arrays. The program then loops over all transactions, lists every distinct item, and sums the metrics the approaches need: frequency, quantity, average price, revenue, and the revenue of items bought alongside. Item names stay attached to the data, so the transactions can be processed again afterwards to remove the filtered items.
+
+## Methodology
+
+Three approaches were compared, all using the same Apriori implementation:
+
+- **Baseline:** Apriori alone.
+- **Approach 1:** the earlier method, clustering items on frequency and average price.
+- **Approach 2:** our method, clustering items on revenue and the revenue of items purchased alongside. The idea is that an item is partly responsible for the revenue of the items bought with it.
+
+Both K-Means approaches drop the bottom-left cluster, which has the lowest values in every dimension.
+
+### Choosing the number of clusters
+
+K is tested from 2 to 9, and Lloyd's algorithm is run 100 times for each K. The elbow is the K where the slope of the inertia curve changes most. The elbow and the two values next to it are then compared with the Dunn Index, which measures how far apart clusters are relative to how spread out they are, and the K with the highest Dunn Index is used.
+
+## System architecture
+
+<Pipeline
+  steps={[
+    { title: "Preprocess", text: "CSV to arrays, per-item metrics" },
+    {
+      title: "Cluster",
+      text: "Lloyd's algorithm, K from 2 to 9, 100 runs each",
+    },
+    { title: "Choose K", text: "Elbow, then Dunn Index" },
+    { title: "Filter", text: "Drop the lowest-value cluster" },
+    { title: "Apriori", text: "Candidates, pruning, support counting" },
+    { title: "Rules", text: "Top 100 rules by support" },
+  ]}
+  n={1}
+  caption="The pipeline, from raw transactions to association rules."
+/>
+
+The program is split into a main component, data processing, K-Means, Apriori, file input and output, and a graphical component that plots the clusterings.
+
+<Screenshot
+  src={activity}
+  light
+  alt="Activity diagram of the pipeline"
+  n={2}
+  caption="The activity diagram from the report: the K-Means loop, choosing K, filtering, and the Apriori loop."
+/>
+
+## Implementation
+
+Everything is written in Java 19 using only the standard library. The graphical window uses JFrame from the standard library, so the clusters can be plotted for testing. The Apriori code has four main methods: frequent itemsets, candidate generation, pruning and the minimum support check. This is the pruning step, which drops any candidate that has an infrequent subset.
+
+```java
+public Set<Set<String>> pruning(Set<Set<String>> cK, Set<Set<String>> lk1) {
+    Set<Set<String>> freq = new HashSet<>();
+    for (Set<String> Cand : cK) {
+        boolean isfreq = true;
+        for (String can : Cand) {
+            Set<String> sub = new HashSet<>(Cand);
+            sub.remove(can);
+            if (!lk1.contains(sub)) { isfreq = false; break; }
+        }
+        if (isfreq) freq.add(Cand);
+    }
+    return freq;
+}
+```
+
+The repository has three programs: `processingkmeans.java` is the full pipeline, `processingnok.java` runs Apriori only as the baseline, and `processing.java` is the original version kept for reference.
+
+## Experimental setup
+
+- **Input sizes:** the first 20,000, 40,000, 60,000, 80,000 and 100,000 lines of the dataset. Smaller inputs produced fewer than 100 rules. The full dataset was not used, because Apriori's runtime grows so quickly.
+- **Measures:** execution time, taken with a timer inside the program, and the value of the top 100 rules ranked by support. A separate program calculated that value using item statistics from the whole dataset.
+- **Machine:** an Intel Core i5-10400F at 2.90 GHz on Windows 10.
+
+## Results and evaluation
+
+<Screenshot
+  src={executionTime}
+  light
+  alt="Execution time for each approach by input size"
+  n={3}
+  caption="Execution time by input size, from the report. Original is Apriori alone."
+/>
+
+Apriori alone grows steeply with input size, to roughly 26,000 seconds at 100,000 lines. Approach 2 stays low, at roughly 2,700 seconds. Approach 1 matched Approach 2 up to 60,000 lines, then jumped above the baseline at 80,000 and dropped again at 100,000. The report's explanation is that the Dunn Index can pick many clusters, which leaves less data in the dropped cluster and sends more to Apriori.
+
+<MetricsTable
+  columns={["Approach", "Runtime at 100,000 lines"]}
+  rows={[
+    ["Apriori alone", "About 7 hours"],
+    ["K-Means on revenue (Approach 2)", "About 45 minutes"],
+  ]}
+  n={4}
+  caption="Runtime at the largest input size, read from the report's execution-time figure."
+/>
+
+<Screenshot
+  src={topValue}
+  light
+  alt="Maximum value of the top 100 rules by input size"
+  n={5}
+  caption="Maximum value generated by the top 100 rules, from the report."
+/>
+
+Rule value was about the same for all approaches, with Approach 2 marginally higher on average. It stayed roughly flat as the input grew, which the report found surprising. Approach 1 has gaps because it produced fewer than 100 rules at some sizes.
+
+## Limitations
+
+- **One dataset.** All results come from a single retail dataset, so other data is needed to confirm them.
+- **SKU codes only.** Item names were not available, so we could not check whether the rules make business sense.
+- **An estimated value.** The value formula estimates the maximum possible revenue from an association, and its validity has not been tested.
+- **Partial data, whole-dataset values.** Rule value used statistics from the whole dataset while only part of it was mined. How much that matters needs more research.
+- **Random starts.** K-Means starts from random centroids, so results can vary between runs.
+
+## Conclusion and future work
+
+Clustering items on revenue and the revenue of items bought alongside, then dropping the lowest-value cluster, cut Apriori's runtime by roughly an order of magnitude at 100,000 lines, from about 7 hours to about 45 minutes. The value of the top 100 rules stayed about the same, marginally higher on average.
+
+Future work includes other and larger datasets, other clustering methods such as mean shift and hierarchical clustering, varying the K-Means parameters, and checking the value formula in real business settings.
+
+## References and resources
+
+- [Source code on GitHub](https://github.com/MUmarKhan02/Market-Basket-Analysis-Machine-Learning)
+- [Full report (PDF)](/reports/market-basket-analysis-report.pdf)
+- Agrawal, R., and Srikant, R. (1994). Fast algorithms for mining association rules. VLDB '94.
+- Agrawal, R., Imieliński, T., and Swami, A. (1993). Mining association rules between sets of items in large databases. ACM SIGMOD Record.

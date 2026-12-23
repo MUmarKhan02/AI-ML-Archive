@@ -1,0 +1,60 @@
+@import "tailwindcss";
+@theme {
+  --color-bg:#050A1C; --color-surface:#0A1330; --color-line:#16224A;
+  --color-ink:#E6ECFA; --color-muted:#8D9BC2;
+  --color-accent:#5AA2FF; --color-signal:#2F6BFF; --color-violet:#8B5CF6;
+  --font-serif:"Newsreader",Georgia,serif; --font-sans:"IBM Plex Sans",system-ui,sans-serif; --font-mono:"IBM Plex Mono",ui-monospace,monospace;
+}
+html{color:var(--color-ink);font-family:var(--font-sans);scroll-padding-top:5rem}
+:focus-visible{outline:2px solid var(--color-accent);outline-offset:2px}
+@layer base{a{color:var(--color-accent)}}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+.paper{font-family:var(--font-serif);font-size:1.15rem;line-height:1.75;max-width:68ch}
+.paper h2{font-size:1.6rem;font-weight:500;margin:3rem 0 1rem;padding-top:1.5rem;border-top:1px solid var(--color-line);counter-increment:sec}
+.paper h2::before{content:counter(sec) ". ";color:var(--color-muted)}
+.paper{counter-reset:sec}
+.paper h3{font-size:1.25rem;font-weight:600;margin:2rem 0 .5rem}
+.paper p,.paper ul,.paper ol{margin:0 0 1.1rem}
+.paper ul{list-style:disc;padding-left:1.4rem}.paper ol{list-style:decimal;padding-left:1.4rem}
+.paper code{font-family:var(--font-mono);font-size:.85em;background:var(--color-surface);padding:.1em .35em;border-radius:3px}
+.paper pre{font-family:var(--font-mono);font-size:.85rem;background:var(--color-surface);border:1px solid var(--color-line);padding:1rem;overflow-x:auto;margin:0 0 1.5rem}
+.paper pre code{background:none;padding:0}
+.paper table{width:100%;border-collapse:collapse;font-family:var(--font-sans);font-size:.95rem;margin-bottom:1.5rem}
+.paper th,.paper td{border-bottom:1px solid var(--color-line);padding:.5rem;text-align:left}
+body{background:radial-gradient(1000px 600px at 88% -5%,rgba(124,92,255,.34),transparent 65%),radial-gradient(800px 560px at 100% 75%,rgba(139,92,246,.2),transparent 65%),radial-gradient(800px 480px at -5% 30%,rgba(47,107,255,.16),transparent 65%),var(--color-bg);background-attachment:fixed}
+.hero-grid{background-image:linear-gradient(rgba(90,162,255,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(90,162,255,.06) 1px,transparent 1px);background-size:44px 44px;-webkit-mask-image:radial-gradient(ellipse at 70% 40%,#000 15%,transparent 70%);mask-image:radial-gradient(ellipse at 70% 40%,#000 15%,transparent 70%)}
+.grad-btn{background-image:linear-gradient(135deg,#2F6BFF,#7C5CFF)}
+.grad-text{background:linear-gradient(100deg,#E6ECFA 35%,#8FB4FF 65%,#B39CFF);-webkit-background-clip:text;background-clip:text;color:transparent}
+.glow-btn{box-shadow:0 0 28px rgba(124,92,255,.4)}
+.card-glow:hover{box-shadow:0 0 0 1px rgba(90,162,255,.35),0 10px 40px -12px rgba(124,92,255,.5)}
+.spot{position:relative;overflow:hidden;isolation:isolate;transition:transform .2s ease,border-color .2s ease}
+.spot::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:0;transition:opacity .25s ease;background:radial-gradient(110px circle at var(--mx,50%) var(--my,50%),var(--spot,rgba(90,162,255,.38)),transparent 70%)}
+.spot:hover::before{opacity:1}
+.spot:hover{transform:translateY(-1px);border-color:rgba(90,162,255,.85)}
+html{scrollbar-width:thin;scrollbar-color:#2A4FB8 #050A1C}
+@supports not (scrollbar-color:auto){
+  ::-webkit-scrollbar{width:10px}
+  ::-webkit-scrollbar-track{background:#050A1C}
+  ::-webkit-scrollbar-thumb{background:linear-gradient(#2F6BFF,#7C5CFF);border-radius:999px;border:2px solid #050A1C}
+}
+
+/* Interactive links: animated gradient underline and brighter colour on hover or keyboard focus */
+a:not(.spot,.grad-btn,.flex,[class*="border"],[class*="rounded"],[class*="sr-only"],[aria-hidden="true"],[aria-label]){
+  background-image:linear-gradient(90deg,#5AA2FF,#8B5CF6);background-repeat:no-repeat;background-position:0 100%;background-size:0 1.5px;
+  transition:background-size .25s ease,color .2s ease}
+a:not(.spot,.grad-btn,.flex,[class*="border"],[class*="rounded"],[class*="sr-only"],[aria-hidden="true"],[aria-label]):is(:hover,:focus-visible){background-size:100% 1.5px}
+a:not(.spot,.grad-btn,.flex,[class*="border"],[class*="rounded"],[class*="sr-only"],[aria-hidden="true"],[aria-label],[class*="text-"]):is(:hover,:focus-visible){color:#9CC4FF}
+/* Icon-only links (GitHub, portfolio, LinkedIn): lift and glow */
+a[aria-label]{transition:transform .2s ease,filter .2s ease}
+a[aria-label]:is(:hover,:focus-visible){transform:translateY(-1px) scale(1.12);filter:drop-shadow(0 0 6px rgba(90,162,255,.7))}
+/* Arrow icons nudge forward when their link is hovered */
+a svg.lucide-arrow-right{transition:transform .2s ease}
+a:is(:hover,:focus-visible) svg.lucide-arrow-right{transform:translateX(3px)}
+
+/* Application pages: a product-documentation look (sans body, accent-bar headings, no numbering) instead of the serif paper look */
+.paper-app{font-family:var(--font-sans);font-size:1.02rem;line-height:1.7;max-width:72ch}
+.paper-app h2{border-top:0;padding-top:0;margin:3.25rem 0 1rem;font-family:var(--font-sans);font-weight:600;font-size:1.45rem;display:flex;align-items:center;gap:.7rem}
+.paper-app h2::before{content:"";width:4px;height:1.1em;border-radius:2px;background:linear-gradient(#2F6BFF,#8B5CF6)}
+.paper-app h3{font-family:var(--font-sans)}
+/* Charts, plots and diagrams drawn on white are shown in dark mode: light text and lines on the page's own background */
+.dark-chart{filter:invert(1) hue-rotate(180deg);mix-blend-mode:screen}

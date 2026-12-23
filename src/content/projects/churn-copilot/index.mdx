@@ -1,0 +1,277 @@
+---
+title: "Churn Copilot"
+description: "Cost-based churn prediction on the IBM Telco dataset, with SHAP explanations, a fairness audit, a grounded retention assistant and a versioned FastAPI service."
+category: independent
+type: application
+status: Runs locally
+visual: chart
+thumbnail: ./images/lift-chart.webp
+thumbnailFit: contain
+technologies:
+  [Python, XGBoost, SHAP, PyTorch, scikit-learn, FastAPI, Docker, RAG]
+featured: true
+date: "November 2026"
+github: https://github.com/MUmarKhan02/Churn-Copilot
+report: ""
+facts:
+  - { label: Task, value: "Churn prediction and retention decisions" }
+  - { label: Method, value: "Tuned XGBoost, SHAP, cost model" }
+  - { label: Data, value: "IBM Telco, 7,043 customers" }
+---
+
+import liftChart from "./images/lift-chart.webp";
+import thresholdCurve from "./images/threshold-curve.webp";
+import mlpCurves from "./images/mlp-learning-curves.webp";
+import shapSummary from "./images/shap-summary.webp";
+
+## What it is
+
+Churn Copilot is an end-to-end churn project on the public IBM Telco dataset. It predicts which customers are likely to leave, decides who is worth a retention offer using an explicit dollar cost model, explains every prediction, and serves the model through a validated, versioned API. It was built during the AI/ML Engineer with Python course (Weeks 3 to 6, with Week 6 compressed into Week 5).
+
+<FeatureGrid>
+  <Feature
+    title="Churn model"
+    text="Tuned XGBoost, explained with SHAP, audited for fairness and documented in a model card."
+  />
+  <Feature
+    title="Cost-based decisions"
+    text="The contact threshold comes from a documented cost model, not the default 0.50."
+  />
+  <Feature
+    title="Retention assistant"
+    text="Retrieval over support tickets, grounded and cited answers, guardrails and a small tool-using agent."
+  />
+  <Feature
+    title="FastAPI service"
+    text="Strict input validation, model versions with checksums and rollback, and a drift monitor."
+  />
+  <Feature
+    title="Engineering"
+    text="80 automated tests, GitHub Actions CI (tests, then a Docker build and health check) and a Dockerfile."
+  />
+</FeatureGrid>
+
+<Callout title="Read this first">
+  The support tickets are simulated, and the assistant’s numbers (22 of 24
+  cases, 180 of 300 guardrail catches) were measured with an offline stub model,
+  not a live LLM. The service has not been deployed publicly.
+</Callout>
+
+## How it works
+
+<Pipeline
+  steps={[
+    { title: "Model", text: "Tuned XGBoost scores each customer" },
+    { title: "Decide", text: "A cost model sets the contact threshold" },
+    { title: "Explain", text: "SHAP gives the top 3 reasons per customer" },
+    { title: "Assist", text: "Retrieval over tickets drafts a cited brief" },
+    { title: "Serve", text: "FastAPI with versions and drift monitoring" },
+  ]}
+  n={1}
+  caption="The Churn Copilot pipeline, from model to service."
+/>
+
+## Results
+
+Baseline policy results use logistic regression on a test set of 1,409 customers. The business assumptions are a $60 offer, a 40% save rate, 12 months retained and a 50% margin. These are assumptions, not measured facts.
+
+<MetricsTable
+  columns={["Policy", "Contacted", "Precision", "Recall", "Net value"]}
+  rows={[
+    ["Contact nobody", "0", "--", "0%", "$0"],
+    ["Contact everyone", "1,409", "26.5%", "100%", "-$19,224"],
+    ["Default threshold 0.50", "318", "65.7%", "55.9%", "$20,367"],
+    ["Cost-based threshold 0.41", "431", "57.1%", "65.8%", "$19,873"],
+  ]}
+  n={2}
+  caption="Contact policies compared under the cost model."
+/>
+
+Using the model turns a contact-everyone policy at about -$19k into roughly +$20k. Net value is flat for thresholds from 0.29 to 0.44, so the exact threshold matters less than using the model at all, and the cost-based threshold only ties the default 0.50. The top 20% riskiest customers contain 49.7% of all churners.
+
+<Screenshot
+  src={liftChart}
+  light
+  alt="Lift by risk decile and cumulative share of churners captured"
+  n={3}
+  caption="Lift by risk decile (left) and the share of churners captured as more deciles are contacted (right)."
+/>
+
+<Screenshot
+  src={thresholdCurve}
+  light
+  alt="Net value against contact threshold"
+  n={4}
+  caption="Net value by contact threshold."
+/>
+
+## Model comparison
+
+<MetricsTable
+  columns={["Model", "Test PR-AUC", "Test ROC-AUC", "Brier", "Net value"]}
+  rows={[
+    ["Logistic regression (baseline)", "0.633", "0.842", "0.138", "$19,873"],
+    [
+      "XGBoost (tuned, 25-try random search)",
+      "0.668",
+      "0.850",
+      "0.134",
+      "$20,649",
+    ],
+    ["PyTorch MLP (mean of 5 seeds)", "0.628", "0.840", "0.139", "$19,629"],
+    [
+      "PyTorch MLP (average of 5 networks)",
+      "0.631",
+      "0.841",
+      "0.138",
+      "$20,141",
+    ],
+  ]}
+  n={5}
+  caption="Test set of 1,409 customers, with the same cost model for every model."
+/>
+
+Tuned XGBoost is the production model, with a threshold of 0.37 that flags 455 customers at 71.1% recall. The gain over logistic regression is modest but consistent across every measure, so logistic regression stays as the simple fallback. A small PyTorch MLP (5,057 parameters, dropout, weight decay, early stopping) was no better than logistic regression on this 7,043-row tabular dataset. Net value differences under about $1,000 are within seed noise.
+
+<Screenshot
+  src={mlpCurves}
+  light
+  alt="Training and validation loss for an unregularized and a small regularized network"
+  n={6}
+  caption="An unregularized network memorizes the training data, and its validation loss rises after its best epoch. The small regularized one stays flat."
+/>
+
+## Explanations
+
+The top drivers of churn risk are a month-to-month contract, short tenure, no online security, fibre optic internet and higher monthly charges. Every customer with a churn probability of 0.5 or more is on a month-to-month contract. The top 3 reasons for all 7,043 customers are saved and used by the retention assistant.
+
+<Screenshot
+  src={shapSummary}
+  light
+  alt="SHAP summary plot of the most important features"
+  n={7}
+  caption="SHAP summary of the features that drive predicted churn risk."
+/>
+
+## Customer segments
+
+K-means with k=4, using no churn labels.
+
+<MetricsTable
+  columns={["Segment", "Customers", "Churn rate", "Profile"]}
+  rows={[
+    [
+      "3",
+      "13%",
+      "48.8%",
+      "Senior citizens on fibre, almost all month-to-month",
+    ],
+    [
+      "1",
+      "37%",
+      "40.0%",
+      "Newer non-senior customers, mostly month-to-month, average tenure 16 months",
+    ],
+    [
+      "0",
+      "28%",
+      "13.1%",
+      "Loyal high-value customers, average tenure 59 months, mostly 1-2 year contracts",
+    ],
+    ["2", "22%", "7.4%", "Low-spend phone-only customers, about $21 a month"],
+  ]}
+  n={8}
+  caption="The four customer segments. The overall churn rate is 26.5%."
+/>
+
+## Fairness audit
+
+The audit covers gender, senior-citizen status and partner status, using out-of-fold predictions for all 7,043 customers.
+
+- **Gender:** no meaningful gap (flag rate 31.2% vs 30.3%).
+- **Seniors and customers without a partner** are flagged about twice as often. Part of this is real, because their churn rates are higher, and probabilities are calibrated within each group. But false-positive rates are also higher, so more of their offers are wasted.
+- **Mitigation 1, removing the three sensitive columns:** accuracy barely moved (ROC-AUC 0.850 to 0.849) but the gaps stayed, because other features carry the same signal. Not relied on as a fix.
+- **Mitigation 2, a separate threshold per group:** matching senior recall needs a threshold of about 0.24 for non-seniors, and it cut total net value from about $110k to about $100k (roughly 9%). It also uses senior status directly in the decision. Not adopted.
+- **Decision:** one threshold (0.37) for everyone, with a person reviewing every campaign list, and monthly monitoring of flag rate and recall by group. The model card records the intended use, out-of-scope uses and limits.
+
+## Text features and simulated tickets
+
+The tickets are simulated from plan details and the churn label, so the gain below is built in and is not evidence about real customers.
+
+<MetricsTable
+  columns={["Model", "CV PR-AUC", "Test PR-AUC"]}
+  rows={[
+    ["XGBoost, numbers only", "0.667", "0.662"],
+    ["XGBoost, numbers + TF-IDF text", "0.729", "0.686"],
+    ["XGBoost, numbers + shuffled text (control)", "0.653", "0.656"],
+    ["XGBoost, numbers + ticket count only", "0.723", "0.704"],
+  ]}
+  n={9}
+  caption="Text features on simulated tickets. The shuffled-text row is a control."
+/>
+
+Text helps only through who wrote in and how often, since the ticket count alone matches the full TF-IDF model. Net value differences under about $2,000 are noise, because the shuffled-text control scored $1,750 above numbers-only. A 16-dimension embedding learned from the tickets carries real signal, as the shuffled control does not, but it is no better than the plain ticket count.
+
+A bootstrap comparison puts the ticket count’s PR-AUC gain at +0.041 (95% interval +0.015 to +0.070, better on 5 of 5 other splits). The dollar gain is not provable, with an interval from -$1,320 to +$3,328. Production therefore stays on the numbers-only model until real, dated tickets confirm the gain.
+
+## Retention assistant
+
+The assistant retrieves support tickets, drafts a retention brief for one customer, and answers only from what it retrieved, with citations that are checked. A small agent chooses tools, code runs and checks them, and every step is logged.
+
+It runs offline by default. Without an API key it uses a keyword-rule stub model, so everything is free and repeatable, and setting `ANTHROPIC_API_KEY` switches it to a live model.
+
+<Callout title="Evaluation caveats">
+  Evaluated with the offline stub model on simulated tickets. No live-model
+  accuracy is claimed.
+</Callout>
+
+- **24 labelled cases:** 22 pass (92%, 95% interval 79% to 100%). One case is worth about 4 points, so this is indicative only.
+- **Two refusals:** two rephrased questions are refused because the stub planner only knows fixed keywords. A real model must be evaluated with the same cases before any claim.
+- **Guardrails:** an allow-list, a one-customer rule, number and citation checks and a step limit turned 180 of 300 rule-breaking texts from a deliberately faulty writer into 0 delivered. The 180 is set by the test’s failure schedule.
+
+## The service
+
+<FeatureGrid>
+  <Feature
+    title="Model versions"
+    text="Each model is a folder with metadata and a checksum. A new version is registered but not promoted until chosen, and rollback means promoting the previous version."
+  />
+  <Feature
+    title="Validation"
+    text="Impossible, misspelt or missing fields get a 422, and the error never repeats the value that was sent."
+  />
+  <Feature
+    title="Monitoring"
+    text="GET /monitor compares live traffic with the training sample using PSI and KS drift, and the request log avoids storing identifiers."
+  />
+</FeatureGrid>
+
+| Endpoint              | Purpose                                              |
+| --------------------- | ---------------------------------------------------- |
+| `GET /health`         | Is the service up, and which model version           |
+| `GET /version`        | Model details, threshold, held-out metrics, checksum |
+| `POST /predict`       | One customer: probability and flag                   |
+| `POST /predict/batch` | Up to 100 customers                                  |
+| `GET /monitor`        | Drift of live traffic against the training sample    |
+
+## Run it locally
+
+```bash
+pip install -r requirements.txt
+python w5d4_register.py
+uvicorn src.churn.api:app --port 8000
+```
+
+Then open http://127.0.0.1:8000/docs for the interactive API docs. To run it in a container, use `docker build -t churn-api .` followed by `docker run -d -p 8000:8000 --name churn-api churn-api`. The tests run with `python -m pytest -q tests`.
+
+## Limitations
+
+- **One public snapshot.** The IBM Telco sample has 7,043 customers and no time dimension, so it is not a real production system.
+- **Few churners in the test set.** There are only 374, so small differences between models can shrink on another split.
+- **Placeholder costs.** The cost assumptions should be re-estimated from real campaign results before the net-value numbers are used for decisions.
+- **Small senior group.** It has 1,142 customers, so group-level numbers are less precise.
+- **Simulated tickets.** Every text result describes the pipeline, not real customers.
+- **Stub-only assistant evaluation.** It was run on 24 cases with an offline stub model.
+- **Not deployed.** There is no authentication, rate limiting or HTTPS built in, and drift results come from simulated shifts.
+- **Sensitive logs.** The audit and request logs hold customer IDs, questions and model inputs, so they should be treated as personal data.
+- **Model files can run code.** Only load joblib files you created.

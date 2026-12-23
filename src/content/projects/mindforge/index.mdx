@@ -1,0 +1,168 @@
+---
+title: MindForge AI Suite
+description: A fully local study and research suite. StudyAI summarizes documents page by page, and ResearchAI turns multiple documents and live web search into cited reports.
+category: independent
+type: application
+status: Runs locally
+visual: docs
+thumbnail: ./images/logo.webp
+thumbnailFit: contain
+technologies: [Python, Flask, Ollama, LLaMA 3.2, RAG, TF-IDF]
+featured: true
+date: "April 2026"
+github: https://github.com/MUmarKhan02/MindForge
+demo: https://youtu.be/TWpiLtolqIg
+report: ""
+facts:
+  - { label: Task, value: "Document summaries and research reports" }
+  - { label: Method, value: "TF-IDF retrieval, LLaMA 3.2" }
+  - { label: Data, value: "PDF, DOCX, PPTX, TXT, MD" }
+---
+
+import landing from "./images/landing.webp";
+import studyWorkspace from "./images/studyai-workspace.webp";
+import studySummary from "./images/studyai-summary.webp";
+import researchWorkspace from "./images/researchai-workspace.webp";
+import researchResults from "./images/researchai-results.webp";
+
+## What it is
+
+MindForge is a fully local AI study and research suite, with no API keys and no cost. A Flask server runs the app, and Ollama runs LLaMA 3.2 on your own machine. It has two workspaces:
+
+- **StudyAI** summarizes a document page by page, with a glossary, flashcards and progress tracking.
+- **ResearchAI** synthesizes multiple documents, plus live web search, into structured reports with citations.
+
+<Screenshot
+  src={landing}
+  alt="The MindForge launch screen with StudyAI and ResearchAI"
+  caption="The launch screen: choose StudyAI or ResearchAI."
+/>
+
+<Callout title="Runs locally, by design">
+  MindForge is not a hosted service. Ollama depends on a local GPU, so I kept
+  the app on your own machine on purpose.
+</Callout>
+
+## Demo
+
+Watch a walkthrough of the app on [YouTube](https://youtu.be/TWpiLtolqIg).
+
+## Features
+
+<FeatureGrid>
+  <Feature
+    title="Page-by-page summaries"
+    text="StudyAI summarizes a document one page at a time, with core themes and a progress tracker."
+  />
+  <Feature
+    title="Glossary and flashcards"
+    text="StudyAI builds a glossary of terms and a flashcard study mode from the document."
+  />
+  <Feature
+    title="Ask AI"
+    text="Ask questions about a document in both StudyAI and ResearchAI."
+  />
+  <Feature
+    title="Multi-document research reports"
+    text="ResearchAI synthesizes up to 10 documents into findings, comparisons, gaps and a full report."
+  />
+  <Feature
+    title="Evidence and citations"
+    text="Trace claims back to their sources, with APA citation generation."
+  />
+  <Feature
+    title="Live web search"
+    text="DuckDuckGo results are scraped so reports can draw on sources beyond your own files. A switch limits ResearchAI to your documents only."
+  />
+  <Feature
+    title="Folders and sessions"
+    text="Organize documents into folders, and return to past ResearchAI sessions."
+  />
+  <Feature
+    title="Overlapping chunks"
+    text="Documents are split into 400-word overlapping chunks, so retrieval keeps context across chunk boundaries."
+  />
+  <Feature
+    title="Many file formats"
+    text="PDF (page by page), DOCX, PPTX (slide by slide), TXT and Markdown."
+  />
+  <Feature
+    title="PDF and Word export"
+    text="Export results as PDF or Word documents."
+  />
+  <Feature
+    title="Parallel document processing"
+    text="Documents are summarized in parallel across 4 workers with a ThreadPoolExecutor."
+  />
+  <Feature
+    title="Live streaming"
+    text="Results stream to the page as they are produced, using server-sent events."
+  />
+</FeatureGrid>
+
+## How it works
+
+<Pipeline
+  steps={[
+    { title: "Ingest", text: "PDF, DOCX, PPTX, TXT and MD files are parsed" },
+    {
+      title: "Retrieve",
+      text: "TF-IDF ranks 400-word overlapping chunks, and only the top passages go to the model",
+    },
+    {
+      title: "Generate",
+      text: "LLaMA 3.2 summarizes or synthesizes through Ollama",
+    },
+    { title: "Export", text: "Results save as PDF or Word" },
+  ]}
+  n={1}
+  caption="MindForge's document pipeline."
+/>
+
+## Screenshots
+
+### StudyAI
+
+<Screenshot
+  src={studyWorkspace}
+  alt="The StudyAI workspace with documents organized in folders"
+  caption="The StudyAI workspace: documents organized in folders, with an Analyze button and a local-model status indicator."
+/>
+
+<Screenshot
+  src={studySummary}
+  alt="A StudyAI summary of a PDF with core themes and a page-by-page breakdown"
+  caption="A StudyAI summary: an overview, core themes and a page-by-page breakdown, with tabs for raw text, Ask AI, glossary and flashcards."
+/>
+
+### ResearchAI
+
+<Screenshot
+  src={researchWorkspace}
+  alt="The ResearchAI workspace with a research question box, document list and sessions"
+  caption="The ResearchAI workspace: a research question, a document list, and a history of past sessions."
+/>
+
+<Screenshot
+  src={researchResults}
+  alt="A ResearchAI overview for one document"
+  caption="A ResearchAI overview from a single-document run, so the cross-document counts are zero."
+/>
+
+## Run it locally
+
+You need Python 3 and [Ollama](https://ollama.com) installed and running, with the llama3.2 model available.
+
+```bash
+pip install -r requirements.txt
+python app.py
+```
+
+Then open http://localhost:5000 in your browser.
+
+On Windows, double-click `MindForge.bat` in the repo root instead. It starts Ollama in the background (skipped if it is already running), launches the Flask app, and opens your browser to http://localhost:5000.
+
+## Limitations
+
+- **Local only.** Ollama needs a local GPU, so the app cannot run as a public service.
+- **Keyword retrieval.** TF-IDF matches on words rather than meaning, so it can miss passages that use different wording.

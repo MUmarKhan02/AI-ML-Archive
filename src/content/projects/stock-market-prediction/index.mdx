@@ -1,0 +1,357 @@
+---
+title: Stock Market Analysis and Prediction
+description: "LSTM vs SVM on S&P 500: 56.6% LSTM direction accuracy against a 55.7% up-day baseline."
+category: academic
+visual: chart
+thumbnail: ./images/lstm-regression-best.webp
+technologies: [Python, TensorFlow/Keras, scikit-learn, LSTM, SVM, WEKA]
+featured: false
+date: "April 2025"
+github: https://github.com/MUmarKhan02/Stock-Market-Analysis-Prediction
+report: /reports/stock-market-prediction-report.pdf
+facts:
+  - { label: Task, value: "S&P 500 regression and up/down classification" }
+  - { label: Method, value: "LSTM vs SVM" }
+  - { label: Data, value: "CNNPred dataset" }
+---
+
+import closePrice from "./images/close-price.webp";
+import tradingVolume from "./images/trading-volume.webp";
+import momentum from "./images/momentum.webp";
+import ma from "./images/ma10-ma50.webp";
+import ema from "./images/ema10-ema50.webp";
+import dailyReturns from "./images/daily-returns.webp";
+import lstmDefault from "./images/lstm-default.webp";
+import lstmClsBest from "./images/lstm-classification-best.webp";
+import lstmRegBest from "./images/lstm-regression-best.webp";
+import svmPolyLinear from "./images/svm-poly-vs-linear.webp";
+import svmRbf from "./images/svm-rbf.webp";
+import svmBest from "./images/svm-linear-best.webp";
+
+## Overview
+
+This project compares two model families on S&P 500 data: Long Short-Term Memory (LSTM) networks and Support Vector Machines (SVM). Each is tested on two tasks, regression on the closing price and classification of whether the market moves up or down. It was a course project for CSC 5800 (Machine Learning) at Wayne State University, written up in April 2025.
+
+The experiments cover feature engineering, hyperparameter search, and evaluation with regression metrics (RMSE, MAE, R²) and classification metrics (accuracy, precision, recall, F1, confusion matrices).
+
+<Callout title="Evaluation note">
+  The final report lists 99.1% SVM accuracy. That run used same-day features, so
+  it isn’t a true forecast. With that leak removed, next-day accuracy is about
+  56%.
+</Callout>
+
+## Dataset
+
+The data is the CNNPred dataset from the UCI Machine Learning Repository, a set of daily observations for five US indices: S&P 500, NASDAQ Composite, Dow Jones Industrial Average, Russell 2000 and NYSE Composite. It has about 1,985 instances and 84 features, drawn from technical indicators, futures contracts, commodity prices, world market indices, prices of major US companies and treasury bill rates.
+
+This project uses only the S&P 500 file. Closing price is the main target.
+
+## Preprocessing and features
+
+Dates were parsed and sorted chronologically, and rows with missing or NaN values were removed. Both the raw dataset and a feature-engineered version were used, to see how much the engineered features change model performance.
+
+- **Engineered features:** lagged closing prices, daily returns, 10-day and 50-day moving averages, and 10-day rolling volatility.
+- **Classification labels:** continuous outputs were discretized into Up and Down classes. The classification experiments ran on this derived dataset, separately from the regression experiments.
+
+## Exploratory plots
+
+<Screenshot
+  src={closePrice}
+  alt="S&P 500 close price over time"
+  n={1}
+  caption="S&P 500 closing price from late 2010 to mid 2017. The trend is upward with occasional sharp drops."
+/>
+
+<Screenshot
+  src={tradingVolume}
+  alt="Trading volume over time"
+  n={2}
+  caption="Trading volume over time, with a few large spikes before 2012 and just before 2016."
+/>
+
+<Screenshot
+  src={momentum}
+  alt="Momentum indicators over time"
+  n={3}
+  caption="Three momentum variables over different look-back periods. Values above zero mean the price is rising, values below zero mean it is falling."
+/>
+
+<Screenshot
+  src={ma}
+  alt="Close price with MA10 and MA50"
+  n={4}
+  caption="Close price with the engineered 10-day and 50-day moving averages."
+/>
+
+<Screenshot
+  src={ema}
+  alt="Close price with EMA10 and EMA50"
+  n={5}
+  caption="Close price with the raw EMA10 and EMA50 columns from the dataset. The moving averages react later and smooth out short-term moves, while the EMAs keep more of the short-term signal."
+/>
+
+<Screenshot
+  src={dailyReturns}
+  alt="Daily returns over time"
+  n={6}
+  caption="Daily returns. Returns sit near zero most days, and the spikes mark high-volatility days."
+/>
+
+## Models
+
+**LSTM.** A recurrent network with forget, input and output gates, which lets it keep information over long sequences and avoids the vanishing and exploding gradient problems of a plain RNN. It was used for both closing-price regression and Up/Down classification. Hyperparameters (look-back window, units, dropout, batch size, learning rate) were chosen by grid search.
+
+**SVM.** A max-margin classifier that uses kernels to handle data that is not linearly separable. Both Support Vector Regression and Support Vector Classification were run, tuned over C, kernel (linear, polynomial, RBF) and gamma. WEKA was used first for a quick look, then scikit-learn with `GridSearchCV`.
+
+## LSTM results
+
+All three configurations below used 50 epochs. Regression and classification metrics came from separate programs.
+
+<MetricsTable
+  columns={[
+    "Configuration",
+    "Look-back",
+    "Units",
+    "Dropout",
+    "Batch",
+    "LR",
+    "RMSE",
+    "MAE",
+    "R²",
+    "Accuracy",
+  ]}
+  rows={[
+    [
+      "Default",
+      "10",
+      "64",
+      "0.3",
+      "32",
+      "0.001",
+      "0.1258",
+      "0.1099",
+      "0.8615",
+      "51.13%",
+    ],
+    [
+      "Best for classification",
+      "10",
+      "48",
+      "0.1",
+      "32",
+      "0.01",
+      "0.1775",
+      "0.1468",
+      "0.7358",
+      "53.39%",
+    ],
+    [
+      "Best for regression",
+      "20",
+      "64",
+      "0.2",
+      "16",
+      "0.001",
+      "0.0452",
+      "0.0347",
+      "0.9826",
+      "56.62%",
+    ],
+  ]}
+  n={7}
+  caption="LSTM configurations. RMSE and MAE are on the normalized price scale."
+/>
+
+<Screenshot
+  src={lstmDefault}
+  alt="LSTM default configuration, actual vs predicted"
+  n={8}
+  caption="Default configuration. It tracks the actual price early on and falls behind on the long-term trend."
+/>
+
+<Screenshot
+  src={lstmClsBest}
+  alt="LSTM classification-best configuration, actual vs predicted"
+  n={9}
+  caption="The configuration that was best for classification. On regression it is worse than the default, with the prediction dropping away sooner and further."
+/>
+
+<Screenshot
+  src={lstmRegBest}
+  alt="LSTM regression-best configuration, actual vs predicted"
+  n={10}
+  caption="The configuration that was best for regression. It stays close to the actual price across the whole test window."
+/>
+
+<ConfusionMatrix
+  labels={["Down", "Up"]}
+  matrix={[
+    [10, 87],
+    [8, 114],
+  ]}
+  n={11}
+  caption="Confusion matrix for the best-for-regression LSTM (rows are the true class, columns are the prediction). Precision is 56.72% and recall is 93.44%."
+/>
+
+The classification result needs context. Of the 219 test samples in that matrix, 122 were up days, so always predicting Up would score about 55.7%. The LSTM’s 56.62% is less than one point above that, and it gets there by predicting Up for 201 of 219 samples. It is not much evidence of directional skill.
+
+## SVM results
+
+**WEKA (raw data, 10-fold cross-validation).** WEKA offered SMOReg for regression. For classification, a cleaner dataset with discretized Up/Down labels was used.
+
+<MetricsTable
+  columns={["Parameters", "RMSE", "MAE", "R²", "Accuracy"]}
+  rows={[
+    [
+      "C 1.0, poly kernel (default)",
+      "0.5378",
+      "0.3898",
+      "52.9249%",
+      "91.5493%",
+    ],
+    [
+      "C 100, RBF, gamma 0.01 (best for classification)",
+      "0.5335",
+      "0.3863",
+      "51.8694%",
+      "90.6103%",
+    ],
+    [
+      "C 10, RBF, gamma 0.01 (best for regression)",
+      "0.5334",
+      "0.3862",
+      "51.864%",
+      "87.6695%",
+    ],
+  ]}
+  n={12}
+  caption="SVM results in WEKA."
+/>
+
+**scikit-learn.** In WEKA a linear kernel is a polynomial kernel of degree 1, while scikit-learn has a true linear kernel, so the two were compared directly.
+
+<MetricsTable
+  columns={[
+    "Kernel",
+    "RMSE",
+    "MAE",
+    "R²",
+    "Accuracy",
+    "Precision",
+    "Recall",
+    "F1",
+  ]}
+  rows={[
+    [
+      "Poly (degree 1)",
+      "36.5735",
+      "33.8123",
+      "0.9178",
+      "97.65%",
+      "99.15%",
+      "96.67%",
+      "97.89%",
+    ],
+    [
+      "Linear",
+      "13.1444",
+      "10.3704",
+      "0.9894",
+      "96.71%",
+      "100%",
+      "94.17%",
+      "97.0%",
+    ],
+  ]}
+  n={13}
+  caption="SVM with default parameters, polynomial vs linear kernel."
+/>
+
+<Screenshot
+  src={svmPolyLinear}
+  alt="SVM regression, poly vs linear kernel"
+  n={14}
+  caption="Actual price against the polynomial and linear kernels. The linear kernel follows the actual price much more closely."
+/>
+
+<Screenshot
+  src={svmRbf}
+  alt="SVM regression with RBF kernel"
+  n={15}
+  caption="The best RBF configuration from the grid search (C 100, gamma 0.01). It under-predicts the later part of the series."
+/>
+
+A grid search across all kernels picked a linear kernel with C = 100 and gamma = scale as the best configuration, for both tasks.
+
+<Screenshot
+  src={svmBest}
+  alt="SVM linear kernel, actual vs predicted"
+  n={16}
+  caption="Best SVM (linear, C 100). The predicted line sits almost exactly on the actual price."
+/>
+
+<ConfusionMatrix
+  labels={["Down", "Up"]}
+  matrix={[
+    [98, 1],
+    [1, 123],
+  ]}
+  n={17}
+  caption="Confusion matrix for the best SVM classifier (rows are the true class, columns are the prediction). Accuracy is 99.1%."
+/>
+
+## Model comparison
+
+<MetricsTable
+  columns={[
+    "Model",
+    "Accuracy",
+    "Precision",
+    "Recall",
+    "F1",
+    "RMSE",
+    "MAE",
+    "R²",
+  ]}
+  rows={[
+    [
+      "SVM (C 100, linear, gamma scale)",
+      "99.1%",
+      "99.2%",
+      "99.2%",
+      "99.2%",
+      "3.8805",
+      "2.7863",
+      "0.9991",
+    ],
+    [
+      "LSTM (look-back 20, 64 units, dropout 0.2, batch 16, LR 0.001)",
+      "56.62%",
+      "56.72%",
+      "93.44%",
+      "70.59%",
+      "0.0452",
+      "0.0347",
+      "0.9826",
+    ],
+  ]}
+  n={18}
+  caption="Best SVM against best LSTM, as reported in the course report."
+/>
+
+This table should not be read as a controlled comparison.
+
+- **Different scales.** The LSTM’s RMSE and MAE are on a normalized price scale and the SVM’s are on raw index points, so 0.0452 against 3.8805 says nothing about which is more accurate.
+- **Different datasets.** Classification for both models used a derived Up/Down dataset, and the report notes the regression and classification runs were separate programs.
+- **Leakage.** A 99.1% accuracy and a near-perfect price overlay on a market series are what same-day information leaking into the features looks like. See the evaluation note at the top. A model that only has information from before the prediction day cannot be expected to score that high.
+- **Time-series evaluation.** Chronological train and test separation is essential here, and a single split is a thin basis for ranking the models.
+
+## Conclusion
+
+The report concludes that the SVM beat the LSTM on this dataset, and reads the strength of the linear kernel as a sign that the engineered S&P 500 series is mostly linear. The LSTM tracked short-term movement well and, once tuned for regression, followed the long-term trend too, but its classification accuracy was close to the up-day baseline.
+
+Given the leakage issue above, the SVM ranking should be treated as unconfirmed until it is re-run with strictly lagged features and a chronological split. The follow-up work the report suggests is testing on the other CNNPred files and on features beyond closing price.
+
+## Reproducing this work
+
+The code is in the [GitHub repository](https://github.com/MUmarKhan02/Stock-Market-Analysis-Prediction) as separate experiment scripts, one per experiment (LSTM regression, LSTM classification, SVM baseline, SVM grid search, and a side-by-side comparison). The scripts use hardcoded Windows paths and expect a processed S&P 500 CSV that is not in the repository, so they need the CNNPred data and path changes to run. The numbers on this page come from the original project notes and have not been reproduced from a clean environment.

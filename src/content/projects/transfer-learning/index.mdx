@@ -1,0 +1,360 @@
+---
+title: Transfer Learning for Image Classification
+description: "ResNet-50 vs EfficientNet-B3 on CIFAR and brain tumor MRI: how much to freeze and how much data it takes."
+category: academic
+visual: grid
+thumbnail: ./images/cifar-model-comparison.webp
+thumbnailFit: contain
+technologies:
+  [
+    PyTorch,
+    Transfer Learning,
+    ResNet-50,
+    EfficientNet-B3,
+    Computer Vision,
+    Medical Imaging,
+  ]
+featured: true
+date: "April 2026"
+github: https://github.com/MUmarKhan02/transfer-learning-image-classification-root
+report: /reports/transfer-learning-report.pdf
+facts:
+  - { label: Task, value: "Transfer learning study" }
+  - { label: Method, value: "2 models, 5 freeze levels" }
+  - { label: Data, value: "CIFAR-10/100, brain MRI" }
+---
+
+import cifarModelComparison from "./images/cifar-model-comparison.webp";
+import cifarDataSplit from "./images/cifar-data-split.webp";
+import cifarTrainingTime from "./images/cifar-training-time.webp";
+import brainModelComparison from "./images/brain-model-comparison.webp";
+import brainDataSplit from "./images/brain-data-split.webp";
+import brainTrainingTime from "./images/brain-training-time.webp";
+
+## Overview
+
+This group project asks how much of a pretrained network needs retraining. It fine-tunes two ImageNet-pretrained CNNs, ResNet-50 and EfficientNet-B3, on two kinds of data: the CIFAR-10 and CIFAR-100 benchmarks, and a four-class brain tumor MRI dataset. The setup varies how much of the backbone is frozen (0% to 100%) and how much training data is used (25%, 50% and 100%). It was built for CSC 7760 (Deep Learning) at Wayne State University in April 2026 by Muhammad Umar Khan, Aman Rawat and Haris Rajput.
+
+The work has two parts that share one design. Part 1 covers CIFAR-10 and CIFAR-100 (2 models × 2 datasets × 3 data splits × 5 freeze levels, or 60 runs). Part 2 covers brain tumor MRI (2 models × 3 data splits × 5 freeze levels, or 30 runs). Those 90 runs are the focus of this page. The group report also includes about 70 low-data and hyperparameter runs by a teammate, summarized in a later section, for roughly 160 runs in total.
+
+The main findings:
+
+- **Freezing part of the backbone is nearly free.** On CIFAR, 25% frozen costs at most 1.1 points and shortens full-data training by about 17% to 21%. On MRI, accuracy stays within about half a point of full fine-tuning at up to 75% frozen.
+- **Freezing everything fails.** With only the classifier head trained, ResNet-50 and EfficientNet-B3 fall to 73.79% and 62.01% on CIFAR-10, 54.98% and 40.37% on CIFAR-100, and 77.81% and 79.31% on MRI.
+- **The better architecture depends on the data.** ResNet-50 holds up better under heavy freezing on CIFAR, by up to 14.6 points. On MRI the two models are within about a point of each other and neither wins consistently.
+- **Data needs differ by task.** With a quarter of the training data, full fine-tuning stays within 3.6 points of the full-data result on CIFAR-10 and MRI, but loses 7.5 to 9.2 points on CIFAR-100.
+- **Both models exceed 95% on brain MRI** with full fine-tuning (95.69% and 95.62%).
+
+<Callout title="Evaluation note">
+  In both parts, the reported accuracy is the best epoch out of 15, measured on
+  the dataset’s official test set, since there is no separate validation split.
+  Each configuration was run once. Final-epoch accuracy is lower by 0.14 points
+  on average for CIFAR (at most 1.0) and by 0.32 points for MRI (at most 1.1),
+  so gaps of a few tenths of a point shouldn’t be read as real differences.
+</Callout>
+
+## Experimental design
+
+<FeatureGrid>
+  <Feature
+    title="Models"
+    text="ResNet-50 (23.5M parameters with a 10-class head) and EfficientNet-B3 (10.7M), both with torchvision ImageNet weights."
+  />
+  <Feature
+    title="Datasets"
+    text="CIFAR-10 (10 classes), CIFAR-100 (100 classes) and a brain tumor MRI set (glioma, meningioma, pituitary tumor, no tumor)."
+  />
+  <Feature
+    title="Freeze levels"
+    text="0%, 25%, 50%, 75% and 100% of the backbone. The classifier head always trains."
+  />
+  <Feature
+    title="Data splits"
+    text="25%, 50% and 100% of the training set, drawn as class-balanced random subsets."
+  />
+</FeatureGrid>
+
+**Freezing.** The first N% of the backbone’s parameter tensors, in network order, are frozen. At 100% only the new head trains, so the backbone acts as a fixed feature extractor. The fraction counts tensors rather than weights, and later layers are larger, so the 75% level still leaves about 70% of the weights trainable.
+
+<MetricsTable
+  columns={[
+    "Model",
+    ...["0% frozen", "25% frozen", "50% frozen", "75% frozen", "100% frozen"],
+  ]}
+  rows={[
+    ["ResNet-50 (CIFAR-10)", "23.5M", "23.1M", "21.1M", "16.1M", "20.5K"],
+    ["EfficientNet-B3 (CIFAR-10)", "10.7M", "10.6M", "9.9M", "7.6M", "15.4K"],
+    ["ResNet-50 (MRI)", "23.5M", "23.1M", "21.1M", "16.1M", "8.2K"],
+    ["EfficientNet-B3 (MRI)", "10.7M", "10.6M", "9.8M", "7.6M", "6.1K"],
+  ]}
+  caption="Trainable parameters at each freeze level. Only the head differs between the CIFAR-10 and MRI rows."
+/>
+
+**Training.** Every run uses the same recipe: a head of dropout (0.3) plus a linear layer, 15 epochs of AdamW (learning rate 1e-4, weight decay 1e-4) with cosine learning-rate decay, and label smoothing of 0.1. The two parts differ only in the data pipeline.
+
+<MetricsTable
+  columns={["Setting", "CIFAR-10 and CIFAR-100", "Brain tumor MRI"]}
+  rows={[
+    ["Classes", "10 and 100", "4"],
+    ["Training / test images", "50,000 / 10,000", "5,600 / 1,600"],
+    [
+      "Input size",
+      "96×96, upsampled from 32×32",
+      "224×224, grayscale to 3 channels",
+    ],
+    ["Batch size", "64", "32"],
+    [
+      "Augmentation",
+      "Flip, random crop, color jitter",
+      "Flip, rotation up to 10°, brightness and contrast jitter",
+    ],
+    ["ResNet-50 weights", "torchvision V1", "torchvision V2"],
+    ["Runs", "60", "30"],
+  ]}
+  caption="Where the two parts differ. Everything else is shared."
+/>
+
+## Part 1: CIFAR-10 and CIFAR-100
+
+### Freezing
+
+<Screenshot
+  src={cifarModelComparison}
+  alt="Best test accuracy against percentage of layers frozen for ResNet-50 and EfficientNet-B3 on CIFAR-10 and CIFAR-100"
+  n={1}
+  caption="CIFAR: best test accuracy as more of the backbone is frozen, trained on 100% of the data. Accuracy declines gradually up to 50% frozen, then falls away, sharply at 100%."
+/>
+
+<MetricsTable
+  columns={[
+    "Model",
+    "Dataset",
+    ...["0% frozen", "25% frozen", "50% frozen", "75% frozen", "100% frozen"],
+  ]}
+  rows={[
+    ["ResNet-50", "CIFAR-10", "96.68%", "96.61%", "95.98%", "94.50%", "73.79%"],
+    [
+      "ResNet-50",
+      "CIFAR-100",
+      "84.15%",
+      "83.65%",
+      "82.22%",
+      "79.34%",
+      "54.98%",
+    ],
+    [
+      "EfficientNet-B3",
+      "CIFAR-10",
+      "96.16%",
+      "95.81%",
+      "95.01%",
+      "89.36%",
+      "62.01%",
+    ],
+    [
+      "EfficientNet-B3",
+      "CIFAR-100",
+      "82.86%",
+      "82.13%",
+      "80.62%",
+      "70.21%",
+      "40.37%",
+    ],
+  ]}
+  caption="CIFAR: best test accuracy by freeze level, 100% of the training data."
+/>
+
+Full fine-tuning is best everywhere, but 25% frozen is almost as good: across all 12 model, dataset and data-split combinations it costs at most 1.1 points. Accuracy is down by 0.7 to 2.2 points by 50% frozen. ResNet-50 holds up through 75% frozen (94.50% on CIFAR-10, 79.34% on CIFAR-100) and then collapses when the head is the only thing training. EfficientNet-B3 degrades earlier: at 75% frozen it is already 5.1 points behind ResNet-50 on CIFAR-10 and 9.1 points behind on CIFAR-100, and at 100% frozen the gap reaches 11.8 and 14.6 points.
+
+The two models also fit differently. On CIFAR-100 with no freezing, ResNet-50 ends at 98.4% training accuracy against 84.2% test accuracy, while EfficientNet-B3 ends at 91.8% against 82.9%. Training accuracy is measured on augmented images in the last epoch.
+
+### Data size
+
+<Screenshot
+  src={cifarDataSplit}
+  alt="Best test accuracy against percentage of training data for both models on CIFAR-10 and CIFAR-100"
+  n={2}
+  caption="CIFAR: data efficiency with full fine-tuning. The gap to the 100% result is much larger on CIFAR-100."
+/>
+
+<MetricsTable
+  columns={["Model", "Dataset", "25% of data", "50% of data", "100% of data"]}
+  rows={[
+    ["ResNet-50", "CIFAR-10", "95.03%", "95.90%", "96.68%"],
+    ["ResNet-50", "CIFAR-100", "76.65%", "80.50%", "84.15%"],
+    ["EfficientNet-B3", "CIFAR-10", "92.67%", "94.58%", "96.16%"],
+    ["EfficientNet-B3", "CIFAR-100", "73.62%", "79.38%", "82.86%"],
+  ]}
+  caption="CIFAR: best test accuracy with full fine-tuning (0% frozen) at each data size."
+/>
+
+On CIFAR-10, a quarter of the data gets within 1.7 points of the full-data result for ResNet-50 and within 3.5 points for EfficientNet-B3. CIFAR-100 is harder to learn from few examples, since 25% of the data is only 125 images per class: ResNet-50 loses 7.5 points and EfficientNet-B3 loses 9.2. ResNet-50 is ahead of EfficientNet-B3 at every data size in this grid.
+
+### Training cost
+
+<Screenshot
+  src={cifarTrainingTime}
+  alt="Training time in minutes against percentage of layers frozen for both models on CIFAR-10"
+  n={3}
+  caption="CIFAR: wall-clock training time for 15 epochs on CIFAR-10 with 100% of the data."
+/>
+
+<MetricsTable
+  columns={[
+    "Model (minutes)",
+    ...["0% frozen", "25% frozen", "50% frozen", "75% frozen", "100% frozen"],
+  ]}
+  rows={[
+    ["ResNet-50", "33.6", "27.7", "23.7", "20.7", "18.3"],
+    ["EfficientNet-B3", "26.3", "20.8", "18.8", "15.1", "9.6"],
+  ]}
+  caption="CIFAR-10: training time by freeze level, 100% of the data."
+/>
+
+Freezing 25% of the backbone saves 17.5% of training time for ResNet-50 and 21.0% for EfficientNet-B3, with similar savings on CIFAR-100. Freezing the whole backbone saves roughly 45% and 64%. EfficientNet-B3 is about 22% faster than ResNet-50 with no freezing.
+
+## Part 2: Brain tumor MRI
+
+### Dataset
+
+The data is the Brain Tumor MRI Dataset on Kaggle, about 7,000 MRI scans split into Training and Testing folders with one subfolder per class (glioma, meningioma, pituitary and notumor). The experiments use 5,600 training images and 1,600 test images. Images are resized to 224×224 and converted from grayscale to three channels so they match what the pretrained networks expect. Training images also get a random horizontal flip, a random rotation of up to 10 degrees, and mild brightness and contrast jitter, followed by ImageNet normalization. For the 25% and 50% splits, the training subset is drawn at random with the same number of images per class.
+
+### Freezing
+
+<Screenshot
+  src={brainModelComparison}
+  alt="Best test accuracy against percentage of layers frozen for ResNet-50 and EfficientNet-B3 on brain tumor MRI"
+  n={4}
+  caption="MRI: best test accuracy as more of the backbone is frozen, trained on 100% of the data. The two models track each other closely and both fall off sharply at 100% frozen."
+/>
+
+<MetricsTable
+  columns={[
+    "Model",
+    ...["0% frozen", "25% frozen", "50% frozen", "75% frozen", "100% frozen"],
+  ]}
+  rows={[
+    ["ResNet-50", "95.69%", "95.75%", "95.94%", "95.25%", "77.81%"],
+    ["EfficientNet-B3", "95.62%", "95.88%", "95.62%", "95.19%", "79.31%"],
+  ]}
+  caption="MRI: best test accuracy by freeze level, 100% of the training data."
+/>
+
+From 0% to 75% frozen the accuracy curve is essentially flat. ResNet-50 peaks at 50% frozen (95.94%) and EfficientNet-B3 at 25% frozen (95.88%), but both peaks are within 0.3 points of full fine-tuning, which is inside the noise to expect from single runs. At 25% frozen, accuracy was within 0.1 points of full fine-tuning or better in all six model and data-size combinations.
+
+The drop at 100% frozen is not overfitting. With the backbone fixed, final training accuracy reaches only 84.0% for ResNet-50 and 82.2% for EfficientNet-B3 (on augmented images), so a linear head on ImageNet features can’t fit even the training set well. EfficientNet-B3 is 1.5 points ahead at 100% frozen with all the data, but ResNet-50 is ahead at 25% data (75.06% vs 74.62%), so there is no consistent winner.
+
+### Data size
+
+<Screenshot
+  src={brainDataSplit}
+  alt="Best test accuracy against percentage of training data for both models on brain tumor MRI with no layers frozen"
+  n={5}
+  caption="MRI: data efficiency with full fine-tuning. ResNet-50 is slightly ahead at the smaller sizes."
+/>
+
+<MetricsTable
+  columns={["Model", "Frozen", "25% of data", "50% of data", "100% of data"]}
+  rows={[
+    ["ResNet-50", "0%", "92.94%", "94.81%", "95.69%"],
+    ["ResNet-50", "25%", "93.50%", "95.25%", "95.75%"],
+    ["ResNet-50", "50%", "93.12%", "94.50%", "95.94%"],
+    ["ResNet-50", "75%", "91.56%", "92.81%", "95.25%"],
+    ["ResNet-50", "100%", "75.06%", "75.81%", "77.81%"],
+    ["EfficientNet-B3", "0%", "92.06%", "94.12%", "95.62%"],
+    ["EfficientNet-B3", "25%", "92.44%", "94.06%", "95.88%"],
+    ["EfficientNet-B3", "50%", "91.56%", "93.56%", "95.62%"],
+    ["EfficientNet-B3", "75%", "88.88%", "92.19%", "95.19%"],
+    ["EfficientNet-B3", "100%", "74.62%", "77.75%", "79.31%"],
+  ]}
+  caption="MRI: best test accuracy for every one of the 30 runs."
+/>
+
+With full fine-tuning, a quarter of the training images gets ResNet-50 to 92.94% and EfficientNet-B3 to 92.06%, within 2.8 and 3.6 points of the full-data result. Moderate freezing helps most when data is scarce: at 25% of the data, 25% frozen is ahead of full fine-tuning by 0.56 points for ResNet-50 and 0.38 points for EfficientNet-B3. Freezing 75% costs 0.4 points with all the data but 1.4 to 3.2 points with a quarter of it.
+
+### Training cost
+
+<Screenshot
+  src={brainTrainingTime}
+  alt="Training time in minutes against percentage of layers frozen for both models on brain tumor MRI"
+  n={6}
+  caption="MRI: wall-clock training time for 15 epochs with 100% of the data. The y-axis starts at 16 minutes, which exaggerates the differences."
+/>
+
+<MetricsTable
+  columns={[
+    "Model (minutes)",
+    ...["0% frozen", "25% frozen", "50% frozen", "75% frozen", "100% frozen"],
+  ]}
+  rows={[
+    ["ResNet-50", "18.8", "17.5", "17.1", "16.6", "16.0"],
+    ["EfficientNet-B3", "19.0", "17.3", "17.3", "16.8", "16.2"],
+  ]}
+  caption="MRI: training time by freeze level, 100% of the data."
+/>
+
+Freezing saves little time here. At 25% frozen, training is 7% shorter for ResNet-50 and 9% shorter for EfficientNet-B3, and freezing the entire backbone saves only about 15%. That suggests the run is limited by something other than backward-pass compute, such as loading and augmenting 224×224 images.
+
+## Comparing the two parts
+
+- **The flat region is wider on MRI.** Going from 0% to 75% frozen costs 0.4 points on MRI for both models. On CIFAR it costs 2.2 and 4.8 points for ResNet-50 (CIFAR-10 and CIFAR-100) and 6.8 and 12.7 points for EfficientNet-B3. The two tasks differ in class count and image size, so this page can’t say which factor matters.
+- **The architecture ranking flips.** ResNet-50 beats EfficientNet-B3 at every freeze level on CIFAR, by 11.8 and 14.6 points when fully frozen. On MRI, EfficientNet-B3 is 1.5 points ahead when fully frozen and the two are within a few tenths elsewhere.
+- **The 100% frozen cliff is not specific to medical images.** It appears on CIFAR too, and in both parts the frozen backbone can’t fit the training set (CIFAR-10 training accuracy of 70.0% and 56.6%, MRI 84.0% and 82.2%). The shift from natural photos to MRI scans is one possible cause, but the CIFAR runs show the same pattern without it.
+- **Freezing saves less time on MRI.** At 25% frozen, training is 17.5% to 21.0% shorter on CIFAR-10 but only 7% to 9% on MRI.
+
+## Low-data and hyperparameter experiments
+
+Aman Rawat ran a separate set of experiments for the group report, using 1%, 5%, 10% and 20% of the training data and varying learning rate, batch size and epochs. These use a different training setup from the main grid and live in [a separate repository](https://github.com/aman91rawat/transfer-learning-CIFAR), so they are reproduced here as reported and were not rerun for this page.
+
+<MetricsTable
+  columns={["Model", "1% of data", "5% of data", "10% of data", "20% of data"]}
+  rows={[
+    ["ResNet-50", "71.0%", "80.6%", "84.3%", "85.9%"],
+    ["EfficientNet-B3", "84.3%", "89.5%", "90.9%", "92.5%"],
+  ]}
+  caption="CIFAR-10 accuracy with very little training data, as reported in the group report."
+/>
+
+The report finds that 50% to 75% frozen works best with this little data and that full fine-tuning is unstable at the smallest sizes. These runs are not directly comparable with the main grid. ResNet-50 reaches 85.9% at 20% of the data here but 95.03% at 25% in the main grid, and the model ranking flips: EfficientNet-B3 leads at 1% to 20%, while ResNet-50 leads at 25% and above. The report doesn’t state the learning rate used for the low-data runs, so this page draws no conclusion about which architecture is better with very little data.
+
+<MetricsTable
+  columns={["Model", "Batch size", "LR 0.01", "LR 0.001", "LR 0.0001"]}
+  rows={[
+    ["ResNet-50", "32", "83.9%", "93.5%", "96.8%"],
+    ["ResNet-50", "64", "82.5%", "93.9%", "96.0%"],
+    ["EfficientNet-B3", "32", "86.4%", "94.5%", "97.0%"],
+    ["EfficientNet-B3", "64", "85.1%", "94.0%", "96.5%"],
+  ]}
+  caption="Validation accuracy after 10 epochs of full fine-tuning, as reported in the group report."
+/>
+
+Learning rate matters most: ResNet-50 goes from 83.9% at 0.01 to 96.8% at 0.0001 with batch size 32, and EfficientNet-B3 from 86.4% to 97.0%. Ten epochs beat five at all 12 settings. Batch size 32 beat 64 in 10 of 12 pairs, by 0.5 to 2.3 points, including all six for EfficientNet-B3 but only four of six for ResNet-50.
+
+## Limitations
+
+- **One run per configuration.** There are no repeated runs or fixed random seeds, and the data subsets are random, so small gaps can’t be separated from noise.
+- **Test set used for model selection.** The best epoch is picked on the same split that is reported, which makes the numbers slightly optimistic.
+- **Fixed training budget.** Every freeze level used the same learning rate and 15 epochs. The group report notes that longer training could raise accuracy, especially at high freeze levels where only a head is learning, so the 100% frozen results may understate what feature extraction can do.
+- **Small images, upsampled.** CIFAR images are 32×32 and were resized to 96×96, so results may not carry over to native ImageNet resolution.
+- **Freeze levels are approximate.** They count parameter tensors, not layers or weights. Frozen layers also keep updating their BatchNorm running statistics, because the model stays in training mode.
+- **MRI evaluation is accuracy only.** No confusion matrices or per-class recall were recorded, and the project doesn’t check that scans from the same patient stay on one side of the split. ResNet-50 also uses the newer V2 torchvision weights while EfficientNet-B3 only has V1.
+- **Scope.** The group report also covers a CIFAR-10 to CIFAR-100 domain-shift experiment. It is left out of this page while its superclass mapping is re-checked.
+- **A research exercise.** The MRI results come from a coursework comparison of training strategies, not a diagnostic tool.
+
+## Contributions
+
+- **Muhammad Umar Khan** wrote the experimental codebase in PyTorch (model loading and layer freezing, training and validation loops, data loading and subsampling), extended it to the brain MRI dataset, and ran and managed all 90 runs of the CIFAR and MRI grids. He also generated the freezing, model-comparison, data-efficiency and training-time figures for both parts.
+- **Aman Rawat** configured the pretrained models for the low-data splits, built the hyperparameter exploration pipeline and its logging, and ran about 70 low-data and tuning experiments.
+
+## Code and reproducibility
+
+The project is split across several repositories:
+
+| Repository                                                                                                                | Contents                                             |
+| ------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------- |
+| [transfer-learning-image-classification-root](https://github.com/MUmarKhan02/transfer-learning-image-classification-root) | Group report and presentation                        |
+| [transfer-learning-cifar](https://github.com/MUmarKhan02/transfer-learning-cifar)                                         | Part 1: CIFAR-10 and CIFAR-100 grid, 60 runs         |
+| [transfer-learning-brain](https://github.com/MUmarKhan02/transfer-learning-brain)                                         | Part 2: brain tumor MRI grid, 30 runs                |
+| [transfer-learning-CIFAR](https://github.com/aman91rawat/transfer-learning-CIFAR)                                         | Low-data and hyperparameter experiments (Aman Rawat) |
+
+The CIFAR datasets download automatically through torchvision, and `python experiment.py` in the CIFAR repository runs all 60 experiments. For the MRI part, download the Brain Tumor MRI Dataset from Kaggle, extract it to `data/brain_tumor/` and run `python experiment_brain.py`. Both runners skip finished runs, so an interrupted job resumes where it stopped. `config_brain.py` points `RESULTS_DIR` at a Google Drive path used for Colab, so change it to run locally.
