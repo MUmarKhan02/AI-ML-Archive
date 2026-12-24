@@ -1,0 +1,183 @@
+---
+title: "Graph Neural Networks and Superpixels"
+description: "Research assistant work at the University of Windsor: a study of superpixel-based CNN+GNN image classification, with background notes, small experiments and presentations. Exploratory, not a finished study."
+category: academic
+status: Exploratory
+visual: grid
+thumbnail: ./images/gcn-after-training.webp
+thumbnailFit: contain
+technologies:
+  [
+    Python,
+    PyTorch Geometric,
+    Keras,
+    scikit-learn,
+    NumPy,
+    SciPy,
+    Graph Neural Networks,
+  ]
+featured: false
+date: "April 2023 – November 2024"
+github: https://github.com/MUmarKhan02/Uwindsor-Research
+report: ""
+facts:
+  - { label: Role, value: "Research assistant, University of Windsor" }
+  - {
+      label: Focus,
+      value: "Superpixels as graph nodes for image classification",
+    }
+  - {
+      label: Output,
+      value: "Notes, sketches, small experiments, 4 presentations",
+    }
+---
+
+import gcnTsne from "./images/gcn-tsne.webp";
+import sketches from "./images/warmup-sketches.webp";
+import runOutputs from "./images/run-outputs.webp";
+
+## Overview
+
+This is a collection and not a single project. It gathers the background study, small experiments and presentations from my time as a research assistant at the University of Windsor, supporting a PhD student’s research on using superpixels in graph neural networks. I started in April 2023 as an undergraduate, stayed on after finishing my B.S. in April 2024 to keep working on it, and left in November 2024 once my master’s was confirmed for January 2025.
+
+<Callout title="Read this first">
+  This is exploratory work, not a finished study. I left before the project
+  concluded to focus on my master’s. The results quoted from the paper are the
+  authors’, not mine, and I did not reproduce them. The slides and notes reuse
+  text, figures and excerpts from other sources, which belong to their original
+  authors.
+</Callout>
+
+## The research question
+
+Superpixels are groups of similar, neighbouring pixels. The idea behind the research was to treat them as the nodes of a graph, so that a graph neural network (GNN) can learn how regions of an image relate to each other, instead of only learning from a grid of pixels.
+
+The main paper I studied was _Superpixel-based Knowledge Infusion in Deep Neural Networks for Image Classification_ by Chhablani, Sharma, Pandey and Dash (ACM SE ’22). Its approach has three steps.
+
+<Pipeline
+  steps={[
+    { title: "Segment", text: "Split each image into superpixels with SLIC" },
+    {
+      title: "Connect",
+      text: "Link superpixel centroids that are close together into a radius graph",
+    },
+    {
+      title: "Learn",
+      text: "Train a CNN on the image and a GNN of three graph attention (GAT) layers on the graph together, with a combined loss",
+    },
+  ]}
+  n={1}
+  caption="The paper’s approach, as summarized in my presentation."
+/>
+
+At prediction time the two models’ outputs are blended, so the final class comes from the CNN’s logits and the GNN’s logits together, with the blend weight chosen by a grid search. The authors tested it on seven datasets across handwriting, fashion, object recognition, biometrics and medical imaging, and report large gains on some and slightly lower accuracy on others. For example, SOCOFing fingerprints went from 65.68% to 93.58%, while CIFAR-10 went from 77.80% to 76.81%. These are the authors’ results. Their code is at [abheesht17/super-pixels](https://github.com/abheesht17/super-pixels), and I reviewed it as part of the work.
+
+## What I did
+
+<FeatureGrid>
+  <Feature
+    title="Paper summary"
+    text="Studied the paper and presented a 15 slide summary covering SLIC graph construction, the hybrid CNN+GNN model, the datasets and the results."
+  />
+  <Feature
+    title="Background notes"
+    text="Wrote notes on graphs, moving from CNNs to GNNs, adjacency matrices and neighbour aggregation."
+  />
+  <Feature
+    title="Warm-up sketches"
+    text="Drew out how an image splits into regions, how distance between pixels works, and why pixels or superpixels can be nodes."
+  />
+  <Feature
+    title="CNN and GCN deck"
+    text="A 17 slide presentation of CNN layers, the GCN propagation formula and my implementations of both."
+  />
+  <Feature
+    title="Small experiments"
+    text="Four short Python scripts: a GCN on Cora, an MLP and a CNN on digit images, and image segmentation by distance to centroids."
+  />
+  <Feature
+    title="Tooling slides"
+    text="Two short decks on tools, Docker for ML projects (7 slides) and Snowflake from Python (7 slides)."
+  />
+</FeatureGrid>
+
+## Background notes
+
+My notes follow the argument for why graphs need their own kind of network. CNNs work well on images because convolution is shift-invariant, local and compositional, and its number of parameters does not depend on the size of the input. The difficulty is that this does not carry over to graphs directly.
+
+- **No fixed order.** A convolution slides a filter over a grid in a set order, and its dot product is order sensitive. The nodes of a graph have no canonical order, so they behave as a set, and shuffling them should not change the result.
+- **Adjacency matrix.** A graph is written as an adjacency matrix A beside a feature matrix X with one row per node. Multiplying A by X sums each node’s neighbours’ features, and normalizing A turns that sum into an average.
+- **Aggregation.** The core idea of a GNN is that a node is updated from its neighbours, and the neighbourhood is something you define.
+- **A link back to CNNs.** With a single Gaussian filter, a CNN behaves like a GNN with fixed weights followed by a fully connected layer. It only blurs the image, but it is the simplest GNN.
+
+## Warm-up sketches
+
+<Screenshot
+  src={sketches}
+  light
+  alt="Handwritten sketches of an image split into regions, Euclidean distance between pixels and a pixel grid as a graph"
+  n={2}
+  caption="Handwritten warm-up sketches from April 6, 2023. They show an 800 × 600 image split into 9 regions, the Euclidean distance between two pixels by position and by RGB colour, and a pixel grid drawn as a graph with 480,000 nodes."
+/>
+
+## Experiments
+
+These are short scripts written to understand the building blocks the paper rests on. They are not the paper’s method.
+
+<MetricsTable
+  columns={["Script", "What it does", "What I observed"]}
+  rows={[
+    [
+      "GCN on Cora",
+      "Two-layer graph convolutional network (1,433 → 16 → 7), dropout 0.5, Adam with learning rate 0.01 and weight decay 5e-4, 100 epochs. Cora has 2,708 nodes, 10,556 edges and 7 classes.",
+      "About 81% test accuracy. The t-SNE view goes from mixed colours to separated clusters.",
+    ],
+    [
+      "MLP on digits",
+      "scikit-learn MLP with 128 hidden units on the 8 × 8 digits dataset, 10 iterations.",
+      "58.9% accuracy on 360 test images. Classes 5, 8 and 9 had no correct predictions.",
+    ],
+    [
+      "CNN on MNIST",
+      "Keras CNN: one 32 filter 3 × 3 convolution, max pooling, a 100 unit dense layer and a 10 class softmax, trained for 10 epochs.",
+      "99.84% training accuracy at the last epoch. No separate test evaluation was run.",
+    ],
+    [
+      "Image segmentation",
+      "Assigns every pixel to its nearest centroid by Euclidean distance, with random centroids. A second version picks centroids by K-Means on pixel colour.",
+      "Region maps and centroid plots, with no quantitative evaluation.",
+    ],
+    [
+      "Matrix regions",
+      "An early attempt to split a matrix into regions with overlapping borders.",
+      "Unfinished. It returns the original matrix and not the regions.",
+    ],
+  ]}
+  n={3}
+  caption="The four scripts, plus one unfinished attempt."
+/>
+
+<Screenshot
+  src={runOutputs}
+  alt="Console output from the MLP and Keras CNN runs"
+  n={4}
+  caption="Console output from my runs: the MLP’s accuracy and per-class report on the digits data, and the Keras CNN’s layer summary and last training epoch."
+/>
+
+<Screenshot
+  src={gcnTsne}
+  light
+  alt="t-SNE plots of the Cora node embeddings before and after training the GCN"
+  n={5}
+  caption="t-SNE view of the GCN’s output on Cora, coloured by class. Before training the classes are mixed together, and after 100 epochs they form separate groups."
+/>
+
+## Limitations
+
+- **Exploratory only.** I did not train the paper’s hybrid model or reproduce its results, and I left before the project concluded.
+- **Different data.** Cora is a citation network and not image data, so the GCN experiment shows how graph convolution works and not how it performs on superpixels.
+- **Scores are not comparable.** The MLP and the CNN use different datasets, so their numbers cannot be compared with each other.
+- **The MLP is an underfit baseline.** It trained for only 10 iterations, and its inputs were divided by 255 although this digits dataset only ranges from 0 to 16, so 58.9% says little about what an MLP can do here.
+- **The CNN was not tested.** Only training accuracy was recorded.
+- **Course-style code.** The scripts are short learning exercises and have no tuning or repeated runs.
+- **Borrowed material.** Parts of the slides and notes reuse figures, tables and text from the paper and other sources, credited to their original authors.

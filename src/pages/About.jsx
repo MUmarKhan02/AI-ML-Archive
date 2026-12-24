@@ -1,4 +1,5 @@
-import { ArrowUpRight } from 'lucide-react'
+import { Link } from 'react-router-dom'
+import { ArrowUpRight, ArrowRight } from 'lucide-react'
 import { site } from '../data/site'
 export default function About() {
   return (<><title>About</title><div className="max-w-3xl"><h1 className="font-serif text-5xl font-medium">About</h1>
@@ -8,6 +9,17 @@ export default function About() {
       <li key={e.degree} className="border-t border-line py-3 flex flex-wrap items-baseline justify-between gap-x-6">
         <span><span className="text-ink">{e.degree}</span><span className="text-muted">, {e.school}</span></span>
         {e.dates && <span className="text-sm text-muted">{e.dates}</span>}
+      </li>))}</ul>
+    <h2 className="font-serif text-3xl mt-12">Research experience</h2>
+    <ul className="mt-4">{site.experience.map((x) => (
+      <li key={x.role + x.dates} className="border-t border-line py-4">
+        <div className="flex flex-wrap items-baseline justify-between gap-x-6">
+          <span><span className="text-ink">{x.role}</span><span className="text-muted">, {x.org}</span></span>
+          <span className="text-sm text-muted">{x.dates}</span>
+        </div>
+        {x.summary && <p className="mt-2 text-muted">{x.summary}</p>}
+        <ul className="mt-3 list-disc pl-5 text-muted space-y-1">{x.points.map((t) => <li key={t}>{t}</li>)}</ul>
+        {x.project && <Link to={`/projects/${x.project}`} className="mt-4 inline-flex items-center gap-1.5 text-sm text-accent no-underline hover:text-ink">See the project<ArrowRight size={14} aria-hidden="true" /></Link>}
       </li>))}</ul>
     <h2 className="font-serif text-3xl mt-12">Skills</h2>
     <ul className="mt-4">{site.skills.map((g) => (

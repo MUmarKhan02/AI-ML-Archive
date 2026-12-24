@@ -9,6 +9,20 @@ export const site = {
     { degree: 'M.S. Computer Science', school: 'Wayne State University', dates: 'January 2025 – August 2026' },
     { degree: 'B.S. Computer Science', school: 'University of Windsor', dates: 'September 2020 – April 2024' },
   ],
+  experience: [
+    {
+      role: 'Research Assistant',
+      org: 'University of Windsor',
+      dates: 'April 2023 – November 2024',
+      summary: 'Supported a PhD student’s research on superpixel-based graph neural networks for image classification, first as an undergraduate and then after finishing my B.S. in April 2024. I left in November 2024, once my master’s was confirmed for January 2025.',
+      points: [
+        'Built an image segmentation prototype in Python that partitions images into regions using centroid-based assignment and K-Means color clustering, with Euclidean distance matrices.',
+        'Studied and presented a published CNN+GNN superpixel classification paper (SLIC radius graphs, graph attention layers, hybrid loss) and reviewed the authors’ open-source implementation.',
+        'Implemented a Keras CNN on MNIST and a 2-layer GCN in PyTorch Geometric on Cora (about 81% test accuracy), with t-SNE visualizations, and documented both in presentations.',
+      ],
+      project: 'gnn-superpixel-research',
+    },
+  ],
   skills: [
     { group: 'AI and ML', items: ['Deep Learning (CNN, GCN)', 'Computer Vision', 'Image Segmentation', 'Clustering (K-Means)', 'Feature Engineering', 'RAG', 'Prompt Engineering', 'Model Evaluation', 'TF-IDF'] },
     { group: 'ML libraries', items: ['PyTorch', 'TensorFlow', 'scikit-learn', 'NumPy', 'Pandas', 'Matplotlib'] },
@@ -38,7 +52,7 @@ export const researchAreas = [
   { title: 'Clustering and data mining', icon: 'Shapes', status: 'experience', note: 'K-Means as a pre-filter for Apriori association rule mining on 130K+ records, K-Means color clustering for an image segmentation prototype, and customer segmentation in Churn Copilot.' },
   { title: 'Deep learning', icon: 'Network', status: 'experience', note: 'Transfer learning for image classification on MRI and CIFAR datasets.' },
   { title: 'Transfer learning', icon: 'Layers', status: 'experience', note: 'Fine-tuning ResNet-50 and EfficientNet-B3 across five layer-freezing depths and three training-data sizes on CIFAR-10, CIFAR-100 and brain tumor MRI.' },
-  { title: 'Graph neural networks', icon: 'Boxes', status: 'experience', note: 'Undergraduate research assistant work on a CNN+GNN architecture with SLIC superpixel graphs, benchmarked on MNIST and Cora. Unpublished.' },
+  { title: 'Graph neural networks', icon: 'Boxes', status: 'experience', projects: ['gnn-superpixel-research'], note: 'Research assistant work at the University of Windsor on a CNN+GNN architecture with SLIC superpixel graphs, benchmarked on MNIST and Cora. Unpublished.' },
   { title: 'Retrieval-augmented generation', icon: 'Database', status: 'experience', note: 'TF-IDF retrieval with a local LLaMA 3.2 model in MindForge.' },
   { title: 'Natural language processing', icon: 'Languages', status: 'exploring', note: 'Reading and learning. Hands-on work so far is limited to TF-IDF retrieval and text features, in MindForge and Churn Copilot.' },
   { title: 'Large language models', icon: 'Brain', status: 'exploring', note: 'Reading and learning. Applied use only: a local LLaMA 3.2 in MindForge and a guarded agent in Churn Copilot, evaluated with an offline stub model. No training or live-model evaluation yet.' },

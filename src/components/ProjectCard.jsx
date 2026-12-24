@@ -34,7 +34,7 @@ export default function ProjectCard({ p, view = 'grid' }) {
     </article>)
   if (view === 'list') return (
     <article className="card-glow border border-line bg-surface/60 rounded-md overflow-hidden grid sm:grid-cols-[320px_1fr] transition-shadow">
-      <Link to={to} tabIndex={-1} aria-hidden="true" className="block min-h-[180px]"><Visual p={p} /></Link>
+      <Link to={to} tabIndex={-1} aria-hidden="true" className="block relative min-h-[180px]"><div className="absolute inset-0"><Visual p={p} /></div></Link>
       <div className="p-5 flex flex-col gap-3">
         <div className="flex items-center gap-2 flex-wrap">{chips}{p.status && <span className="text-xs px-2.5 py-0.5 rounded-full border border-line text-muted">{p.status}</span>}
           {p.date && <span className="ml-auto text-sm text-muted">{p.date}</span>}</div>
