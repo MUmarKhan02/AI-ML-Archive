@@ -15,7 +15,7 @@ export default function Research() {
     <title>Research interests</title>
     <p className="font-mono text-xs tracking-widest uppercase text-muted">Umar’s AI/ML Archive</p>
     <h1 className="font-serif text-5xl font-medium mt-2">Research interests</h1>
-    <p className="text-muted mt-3 max-w-2xl">The areas I work in and the ones I am still learning. Areas with hands-on work link to the projects where I used them. Areas I am exploring have no completed work yet.</p>
+    <p className="text-muted mt-3 max-w-2xl">The areas I work in and the ones I am still learning. Hands-on areas are ones where I have built and evaluated work. Areas I am exploring have limited or no completed work yet.</p>
 
     <div className="mt-8 grid sm:grid-cols-3 gap-4">
       <Stat n={done.length} label="Areas with hands-on work" />

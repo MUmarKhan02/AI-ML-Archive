@@ -41,8 +41,8 @@ export default function ProjectPage() {
     </header>
     <div className="mt-10 grid lg:grid-cols-[1fr_220px] gap-12">
       <article ref={ref} className={`paper ${app ? 'paper-app' : ''}`}>{Body ? <MDXProvider components={mdx}><Body /></MDXProvider> : <p className="text-muted font-sans">Loading project…</p>}</article>
-      {toc.length > 0 && <aside className="hidden lg:block"><nav aria-label="Contents" className="sticky top-24 text-sm"><p className="text-muted mb-3">{app ? 'On this page' : 'Contents'}</p>
-        <ol className="space-y-2">{toc.map((t, n) => <li key={t.id}><a href={`#${t.id}`} className={`no-underline ${active === t.id ? 'text-ink' : 'text-muted hover:text-ink'}`}>{app ? '' : `${n + 1}. `}{t.text}</a></li>)}</ol></nav></aside>}
+      {toc.length > 0 && <aside className="hidden lg:block"><nav aria-label="Contents" className="sticky top-24 text-sm"><p className="text-muted mb-3">On this page</p>
+        <ol className="space-y-2">{toc.map((t) => <li key={t.id}><a href={`#${t.id}`} className={`no-underline ${active === t.id ? 'text-ink' : 'text-muted hover:text-ink'}`}>{t.text}</a></li>)}</ol></nav></aside>}
     </div>
     <nav className="mt-16 border-t border-line pt-6 flex flex-wrap items-center justify-between gap-4 text-sm">
       {prev ? <Link to={`/projects/${prev.slug}`}>Previous: {prev.title}</Link> : <span />}

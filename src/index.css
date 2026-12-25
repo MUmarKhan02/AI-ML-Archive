@@ -10,10 +10,9 @@ html{color:var(--color-ink);font-family:var(--font-sans);scroll-padding-top:5rem
 @layer base{a{color:var(--color-accent)}}
 @media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
 .paper{font-family:var(--font-serif);font-size:1.15rem;line-height:1.75;max-width:68ch}
-.paper h2{font-size:1.6rem;font-weight:500;margin:3rem 0 1rem;padding-top:1.5rem;border-top:1px solid var(--color-line);counter-increment:sec}
-.paper h2::before{content:counter(sec) ". ";color:var(--color-muted)}
-.paper{counter-reset:sec}
-.paper h3{font-size:1.25rem;font-weight:600;margin:2rem 0 .5rem}
+.paper h2{font-family:var(--font-sans);font-size:1.45rem;font-weight:600;margin:3.25rem 0 1rem;display:flex;align-items:center;gap:.7rem}
+.paper h2::before{content:"";flex:none;width:4px;height:1.1em;border-radius:2px;background:linear-gradient(#2F6BFF,#8B5CF6)}
+.paper h3{font-family:var(--font-sans);font-size:1.25rem;font-weight:600;margin:2rem 0 .5rem}
 .paper p,.paper ul,.paper ol{margin:0 0 1.1rem}
 .paper ul{list-style:disc;padding-left:1.4rem}.paper ol{list-style:decimal;padding-left:1.4rem}
 .paper code{font-family:var(--font-mono);font-size:.85em;background:var(--color-surface);padding:.1em .35em;border-radius:3px}
@@ -51,10 +50,7 @@ a[aria-label]:is(:hover,:focus-visible){transform:translateY(-1px) scale(1.12);f
 a svg.lucide-arrow-right{transition:transform .2s ease}
 a:is(:hover,:focus-visible) svg.lucide-arrow-right{transform:translateX(3px)}
 
-/* Application pages: a product-documentation look (sans body, accent-bar headings, no numbering) instead of the serif paper look */
+/* Application pages: sans body text instead of the serif paper body. Headings and the contents menu are shared by every project page. */
 .paper-app{font-family:var(--font-sans);font-size:1.02rem;line-height:1.7;max-width:72ch}
-.paper-app h2{border-top:0;padding-top:0;margin:3.25rem 0 1rem;font-family:var(--font-sans);font-weight:600;font-size:1.45rem;display:flex;align-items:center;gap:.7rem}
-.paper-app h2::before{content:"";width:4px;height:1.1em;border-radius:2px;background:linear-gradient(#2F6BFF,#8B5CF6)}
-.paper-app h3{font-family:var(--font-sans)}
 /* Charts, plots and diagrams drawn on white are shown in dark mode: light text and lines on the page's own background */
 .dark-chart{filter:invert(1) hue-rotate(180deg);mix-blend-mode:screen}
