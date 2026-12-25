@@ -43,10 +43,12 @@ export function Feature({ title, text }) {
 // <Pipeline steps={[{ title, text }]} /> draws the flow of a system as connected steps.
 export function Pipeline({ steps, n, caption }) {
   if (!steps?.length) return null
-  return <Figure n={n} caption={caption}><ol className="flex flex-wrap items-stretch gap-2">{steps.map((s, i) => (
-    <li key={s.title} className="flex items-center gap-2 grow sm:grow-0">
-      <div className="grow border border-line bg-surface/60 rounded-md px-4 py-3 sm:min-w-[150px]"><p className="text-xs text-accent font-mono">{String(i + 1).padStart(2, '0')}</p><p className="text-sm text-ink font-medium">{s.title}</p>{s.text && <p className="text-xs text-muted mt-0.5">{s.text}</p>}</div>
-      {i < steps.length - 1 && <ArrowRight size={16} className="text-accent shrink-0 hidden sm:block" />}</li>))}</ol></Figure>
+  return <Figure n={n} caption={caption}><ol className="border border-line bg-surface/40 rounded-md p-5 sm:p-6">{steps.map((s, i) => (
+    <li key={s.title} className="relative flex gap-4 pb-6 last:pb-0">
+      {i < steps.length - 1 && <span aria-hidden="true" className="absolute left-4 top-8 bottom-0 w-px -translate-x-1/2 bg-gradient-to-b from-accent/60 to-violet/30" />}
+      <span className="relative z-10 flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-accent/50 bg-bg font-mono text-xs text-accent">{i + 1}</span>
+      <div className="min-w-0 pt-1"><p className="text-ink font-medium leading-6">{s.title}</p>{s.text && <p className="text-sm text-muted mt-0.5">{s.text}</p>}</div>
+    </li>))}</ol></Figure>
 }
 // <Screenshot src={importedImage} alt="..." caption="..." /> shows a placeholder until you pass an image.
 // Charts and diagrams on a light background are shown in dark mode automatically. Add `raw` to show an image untouched.

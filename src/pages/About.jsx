@@ -7,7 +7,7 @@ export default function About() {
     <h2 className="font-serif text-3xl mt-12">Education</h2>
     <ul className="mt-4">{site.education.map((e) => (
       <li key={e.degree} className="border-t border-line py-3 flex flex-wrap items-baseline justify-between gap-x-6">
-        <span><span className="text-ink">{e.degree}</span><span className="text-muted">, {e.school}</span></span>
+        <span><span className="text-ink">{e.degree}</span><span className="text-muted">, {e.school}</span>{e.detail && <span className="block text-sm text-muted mt-0.5">{e.detail}</span>}</span>
         {e.dates && <span className="text-sm text-muted">{e.dates}</span>}
       </li>))}</ul>
     <h2 className="font-serif text-3xl mt-12">Research experience</h2>

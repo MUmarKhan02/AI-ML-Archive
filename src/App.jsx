@@ -1,4 +1,5 @@
-import { Routes, Route, NavLink, Link } from 'react-router-dom'
+import { useEffect } from 'react'
+import { Routes, Route, NavLink, Link, useLocation, useNavigationType } from 'react-router-dom'
 import { Github, Linkedin, Globe } from 'lucide-react'
 import { site } from './data/site'
 import Home from './pages/Home'
@@ -10,12 +11,21 @@ import NotFound from './pages/NotFound'
 import NeuralBackground from './components/NeuralBackground'
 import Logo from './components/Logo'
 
+// Opens each new page at the top. Back and forward keep the browser's own scroll position, and #anchors are left alone.
+function ScrollToTop() {
+  const { pathname, hash } = useLocation()
+  const type = useNavigationType()
+  useEffect(() => { if (type !== 'POP' && !hash) window.scrollTo({ top: 0, left: 0, behavior: 'instant' }) }, [pathname])
+  return null
+}
+
 const nav = [['/', 'Home'], ['/projects', 'Projects'], ['/research', 'Research'], ['/about', 'About']]
 
 export default function App() {
   const icon = 'text-muted hover:text-accent'
   return (
     <div className="min-h-screen flex flex-col">
+      <ScrollToTop />
       <NeuralBackground />
       <a href="#main" className="sr-only focus:not-sr-only">Skip to content</a>
       <header className="sticky top-3 z-20 mt-3">

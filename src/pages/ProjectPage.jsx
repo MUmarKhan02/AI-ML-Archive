@@ -15,8 +15,20 @@ export default function ProjectPage() {
   useEffect(() => {
     if (!Body || !ref.current) return
     const hs = [...ref.current.querySelectorAll('h2[id]')]; setToc(hs.map((h) => ({ id: h.id, text: h.textContent })))
-    const io = new IntersectionObserver((es) => es.forEach((e) => e.isIntersecting && setActive(e.target.id)), { rootMargin: '0px 0px -70% 0px' })
-    hs.forEach((h) => io.observe(h)); return () => io.disconnect()
+    // The active section is the last heading above the 30% line of the screen. At the very bottom of the page it is always the last heading, even when that section is too short to reach the line.
+    let frame = 0
+    const update = () => {
+      frame = 0
+      const line = window.innerHeight * 0.3
+      let cur = hs[0]?.id || ''
+      for (const h of hs) { if (h.getBoundingClientRect().top <= line) cur = h.id; else break }
+      if (window.scrollY > 0 && window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) cur = hs[hs.length - 1]?.id || cur
+      setActive(cur)
+    }
+    const onScroll = () => { if (!frame) frame = requestAnimationFrame(update) }
+    update()
+    window.addEventListener('scroll', onScroll, { passive: true }); window.addEventListener('resize', onScroll)
+    return () => { window.removeEventListener('scroll', onScroll); window.removeEventListener('resize', onScroll); if (frame) cancelAnimationFrame(frame) }
   }, [Body])
   if (!p) return <NotFound />
   const app = isApp(p)

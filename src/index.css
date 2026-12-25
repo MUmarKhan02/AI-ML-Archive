@@ -54,3 +54,7 @@ a:is(:hover,:focus-visible) svg.lucide-arrow-right{transform:translateX(3px)}
 .paper-app{font-family:var(--font-sans);font-size:1.02rem;line-height:1.7;max-width:72ch}
 /* Charts, plots and diagrams drawn on white are shown in dark mode: light text and lines on the page's own background */
 .dark-chart{filter:invert(1) hue-rotate(180deg);mix-blend-mode:screen}
+/* Hero keywords: up to 13.5px, so the row stays close to the width of the title and on one row beside the diagram. */
+.hero-tags{font-size:clamp(12px,calc((100cqw - 40px) / 38),13.5px)}
+/* Hero headline: scales with its column (up to 48px) so it stays on one line beside the diagram. */
+.hero-title{font-size:clamp(28px,calc(100cqw / 13.6),48px)}

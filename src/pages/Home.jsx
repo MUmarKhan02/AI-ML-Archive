@@ -15,11 +15,11 @@ export default function Home() {
   const featured = projects.filter((p) => p.featured)
   return (<>
     <title>Umar’s AI/ML Archive</title>
-    <section className="relative grid lg:grid-cols-[1.1fr_1fr] items-center gap-6 py-6">
+    <section className="relative grid lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] items-center gap-6 py-6">
       <div className="hero-grid absolute -inset-x-5 -inset-y-12 -z-10" aria-hidden />
-      <div>
-        <h1 className="font-serif text-3xl sm:text-5xl leading-tight font-medium grad-text whitespace-nowrap">Umar’s AI/ML Archive</h1>
-        <ul className="mt-4 flex flex-wrap sm:flex-nowrap items-center gap-y-1 text-accent font-mono text-[12px] sm:text-[13px] lg:text-[11.5px] min-[1152px]:text-[13px]">{['Artificial Intelligence', 'Machine Learning', 'Deep Learning', 'Research'].map((t, i) => <li key={t} className="flex items-center whitespace-nowrap">{i > 0 && <span aria-hidden="true" className="mx-2 text-violet">•</span>}{t}</li>)}</ul>
+      <div className="@container">
+        <h1 className="hero-title font-serif leading-tight font-medium grad-text sm:whitespace-nowrap text-balance">AI/ML Research and Systems</h1>
+        <ul className="mt-4 hero-tags flex flex-wrap sm:flex-nowrap items-center gap-y-1 text-accent font-mono">{['Artificial Intelligence', 'Machine Learning', 'Deep Learning', 'Data Mining'].map((t, i) => <li key={t} className="flex items-center whitespace-nowrap">{i > 0 && <span aria-hidden="true" className="mx-1.5 text-violet">•</span>}{t}</li>)}</ul>
         <p className="mt-6 text-lg text-muted max-w-xl">{site.intro}</p>
         <div className="mt-8 flex flex-wrap gap-4">
           <SpotlightLink to="/projects" className="glow-btn grad-btn text-white no-underline rounded-full px-6 py-3 inline-flex items-center gap-2 [--spot:rgba(255,255,255,0.28)]">Explore projects <ArrowRight size={16} /></SpotlightLink>
@@ -47,14 +47,14 @@ export default function Home() {
       <div>
         <h3 className="font-mono text-xs tracking-widest uppercase text-muted">Education</h3>
         <ul className="mt-4">{site.education.map((e) => {
-          const badge = (e.degree.match(/^(?:M\.S\.|B\.S\.|Ph\.D\.)/) || [])[0]
           return (
             <li key={e.degree} className="border-t border-line py-4">
-              <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-                <p className="text-ink text-lg flex items-center gap-2">{e.degree}{badge && <span className="text-xs text-muted bg-ink/10 rounded-md px-2 py-0.5">{badge}</span>}</p>
-                {e.dates && <p className="text-sm text-muted">{e.dates}</p>}
-              </div>
-              <p className="text-muted mt-1">{e.school}</p>
+              <p className="text-ink text-lg leading-snug">{e.degree}</p>
+              {e.detail && <p className="text-sm text-muted mt-0.5">{e.detail}</p>}
+              <p className="text-muted mt-1 flex flex-wrap items-baseline gap-x-2">
+                <span>{e.school}</span>
+                {e.dates && <><span aria-hidden="true" className="text-violet">•</span><span className="text-sm">{e.dates}</span></>}
+              </p>
             </li>)
         })}</ul>
         <ul className="border-t border-line pt-5 flex flex-wrap gap-x-7 gap-y-3">{[['GitHub', site.github], ['Portfolio', site.portfolio], ['LinkedIn', site.linkedin]].filter(([, url]) => url).map(([label, url]) => (

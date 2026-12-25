@@ -16,7 +16,7 @@ export default function Projects() {
     <title>Projects</title>
     <p className="font-mono text-xs tracking-widest uppercase text-muted">Umar’s AI/ML Archive</p>
     <h1 className="font-serif text-5xl font-medium mt-2">Projects</h1>
-    <p className="text-muted mt-3 max-w-2xl">Academic and independent machine learning projects, each written up like a short technical report covering data, method, results and limitations.</p>
+    <p className="text-muted mt-3 max-w-2xl text-balance">Academic studies and independent builds in machine learning and AI, from transfer learning and clustering to forecasting, graph neural networks and local LLM applications. Open any project to see how it was built and what it found.</p>
     <div className="mt-8 flex flex-wrap gap-3 items-center">
       <div className="relative"><label className="sr-only" htmlFor="q">Search projects</label><Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted" />
         <input id="q" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search projects" className="bg-surface/70 border border-line rounded-full pl-9 pr-4 py-1.5 text-sm w-56" /></div>
