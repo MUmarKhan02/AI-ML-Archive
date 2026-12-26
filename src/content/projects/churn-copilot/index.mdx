@@ -260,7 +260,7 @@ python w5d4_register.py
 uvicorn src.churn.api:app --port 8000
 ```
 
-Then open http://127.0.0.1:8000/docs for the interactive API docs. To run it in a container, use `docker build -t churn-api .` followed by `docker run -d -p 8000:8000 --name churn-api churn-api`. The tests run with `python -m pytest -q tests`.
+Then open `http://127.0.0.1:8000/docs` for the interactive API docs. To run it in a container, use `docker build -t churn-api .` followed by `docker run -d -p 8000:8000 --name churn-api churn-api`. The tests run with `python -m pytest -q tests`.
 
 ## Limitations
 
