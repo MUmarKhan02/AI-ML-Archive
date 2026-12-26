@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom'
 import { ArrowUpRight, ArrowRight } from 'lucide-react'
 import { site } from '../data/site'
 export default function About() {
-  return (<><title>About</title><div className="max-w-3xl"><h1 className="font-serif text-5xl font-medium">About</h1>
+  return (<><title>About</title><div className="max-w-3xl"><p className="font-mono text-xs tracking-widest uppercase text-muted">Umar’s AI/ML Archive</p><h1 className="font-serif text-5xl font-medium mt-2">About</h1>
     <p className="font-serif text-xl leading-relaxed mt-8 whitespace-pre-line">{site.bio}</p>
     <h2 className="font-serif text-3xl mt-12">Education</h2>
     <ul className="mt-4">{site.education.map((e) => (
