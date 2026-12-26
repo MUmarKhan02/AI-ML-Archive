@@ -18,12 +18,12 @@ export default function Projects() {
     <h1 className="font-serif text-5xl font-medium mt-2">Projects</h1>
     <p className="text-muted mt-3 max-w-2xl text-balance">Academic studies and independent builds in machine learning and AI, from transfer learning and clustering to forecasting, graph neural networks and local LLM applications. Open any project to see how it was built and what it found.</p>
     <div className="mt-8 flex flex-wrap gap-3 items-center">
-      <div className="relative"><label className="sr-only" htmlFor="q">Search projects</label><Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted" />
-        <input id="q" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search projects" className="bg-surface/70 border border-line rounded-full pl-9 pr-4 py-1.5 text-sm w-56" /></div>
+      <div className="relative"><label className="sr-only" htmlFor="q">Search Projects</label><Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted" />
+        <input id="q" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search" className="bg-surface/70 border border-line rounded-full pl-9 pr-4 py-1.5 text-sm w-56" /></div>
       {chip('all', 'All')}{chip('academic', 'Academic')}{chip('independent', 'Independent')}
       <label className="sr-only" htmlFor="t">Technology</label>
       <select id="t" value={tech} onChange={(e) => setTech(e.target.value)} className="bg-surface/70 border border-line rounded-full px-4 py-1.5 text-sm">
-        <option value="">All technologies</option>{allTech.map((t) => <option key={t}>{t}</option>)}</select>
+        <option value="">All Technologies</option>{allTech.map((t) => <option key={t}>{t}</option>)}</select>
       <span className="ml-auto flex items-center gap-3"><span className="text-sm text-muted">{list.length} {list.length === 1 ? 'project' : 'projects'}</span>
         <span className="flex gap-1 border border-line rounded-md p-1 bg-surface/70">{toggle('grid', LayoutGrid, 'Grid view')}{toggle('list', List, 'List view')}</span></span>
     </div>

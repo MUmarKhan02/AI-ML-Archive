@@ -64,7 +64,7 @@ export default function ProjectCard({ p, view = 'grid' }) {
   const chips = <><CategoryBadge p={p} /><TypeChip p={p} /></>
   if (view === 'feature') return (
     <article className="card-glow border border-line bg-surface/60 rounded-md overflow-hidden grid md:row-span-6 md:grid-rows-subgrid transition-shadow">
-      <Link to={to} tabIndex={-1} aria-hidden="true" className="block relative aspect-[16/9]"><Visual p={p} /></Link>
+      <Link to={to} tabIndex={-1} aria-hidden="true" className="block relative aspect-[16/9]"><div className="absolute inset-0"><Visual p={p} /></div></Link>
       <div className="px-5 pt-5"><div className="flex flex-wrap gap-2 mb-3">{chips}</div>
         <h3 className="font-serif text-xl leading-snug"><Link to={to} className="text-ink no-underline hover:text-accent">{p.shortTitle || p.title}</Link></h3></div>
       <p className="px-5 pt-2 text-sm text-muted">{p.description}</p>
@@ -95,7 +95,7 @@ export default function ProjectCard({ p, view = 'grid' }) {
     </article>)
   return (
     <article className="card-glow border border-line bg-surface/60 rounded-md overflow-hidden flex flex-col transition-shadow">
-      <Link to={to} tabIndex={-1} aria-hidden="true" className="block relative aspect-[16/9]"><Visual p={p} /></Link>
+      <Link to={to} tabIndex={-1} aria-hidden="true" className="block relative aspect-[16/9]"><div className="absolute inset-0"><Visual p={p} /></div></Link>
       <div className="p-5 flex-1 flex flex-col gap-3">
         <div className="flex flex-wrap gap-2">{chips}</div>
         <h3 className="font-serif text-xl leading-snug"><Link to={to} className="text-ink no-underline hover:text-accent">{p.shortTitle || p.title}</Link></h3>

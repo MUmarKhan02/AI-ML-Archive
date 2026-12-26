@@ -11,9 +11,9 @@ export default function Research() {
   const done = researchAreas.filter((a) => a.status === 'experience')
   const exploring = researchAreas.filter((a) => a.status !== 'experience')
   return (<>
-    <title>Research interests</title>
+    <title>Research Interests</title>
     <p className="font-mono text-xs tracking-widest uppercase text-muted">Umar’s AI/ML Archive</p>
-    <h1 className="font-serif text-5xl font-medium mt-2">Research interests</h1>
+    <h1 className="font-serif text-5xl font-medium mt-2">Research Interests</h1>
     <p className="text-muted mt-3 max-w-2xl">The areas I work in and the ones I am still learning. Hands-on areas are ones where I have built and evaluated work. Areas I am exploring have limited or no completed work yet.</p>
 
     <div className="mt-8 grid sm:grid-cols-3 gap-4">
@@ -23,7 +23,7 @@ export default function Research() {
     </div>
 
     <section className="mt-14">
-      <h2 className="font-serif text-3xl">Hands-on experience</h2>
+      <h2 className="font-serif text-3xl">Hands-on Experience</h2>
       <p className="text-muted mt-1">Areas where I have built and evaluated work.</p>
       <div className="mt-6 flex flex-wrap gap-5">{done.map((a) => {
         const related = (a.projects || []).map(getProject).filter(Boolean)
@@ -39,7 +39,7 @@ export default function Research() {
     </section>
 
     <section className="mt-14">
-      <h2 className="font-serif text-3xl">Currently exploring</h2>
+      <h2 className="font-serif text-3xl">Currently Exploring</h2>
       <p className="text-muted mt-1">Areas I am reading and learning about, with limited or no completed work yet.</p>
       <div className="mt-6 grid gap-5 lg:grid-cols-3">{exploring.map((a) => (
         <article key={a.title} className="border border-dashed border-line rounded-md p-5 bg-surface/30">

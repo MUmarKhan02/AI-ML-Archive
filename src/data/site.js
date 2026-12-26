@@ -46,13 +46,13 @@ export const site = {
 }
 // status: 'experience' = work you have done; 'exploring' = currently learning
 export const researchAreas = [
-  { title: 'Machine learning', icon: 'Cpu', status: 'experience', note: 'Supervised and unsupervised learning, including a tuned XGBoost model with SHAP explanations, and evaluation against simple baselines with walk-forward tests.' },
-  { title: 'Clustering and data mining', icon: 'Shapes', status: 'experience', note: 'K-Means as a pre-filter for Apriori association rule mining on a 131,706-row retail dataset (tested on up to 100,000 lines), K-Means color clustering for an image segmentation prototype, and customer segmentation in Churn Copilot.' },
-  { title: 'Deep learning', icon: 'Network', status: 'experience', note: 'CNNs and LSTMs: pretrained image classifiers fine-tuned for CIFAR and MRI, LSTM models for price and volatility forecasting, and a Keras CNN on MNIST.' },
-  { title: 'Transfer learning', icon: 'Layers', status: 'experience', note: 'Fine-tuning ResNet-50 and EfficientNet-B3 across five layer-freezing depths and three training-data sizes on CIFAR-10, CIFAR-100 and brain tumor MRI.' },
-  { title: 'Graph neural networks', icon: 'Boxes', status: 'experience', note: 'Studied a CNN+GNN architecture with SLIC superpixel graphs during research assistant work at the University of Windsor, and implemented a 2-layer GCN on Cora (about 81% test accuracy) and a CNN on MNIST. Unpublished.' },
-  { title: 'Retrieval-augmented generation', icon: 'Database', status: 'experience', note: 'TF-IDF retrieval with a local LLaMA 3.2 model in MindForge, and cited retrieval over support tickets in Churn Copilot.' },
-  { title: 'Natural language processing', icon: 'Languages', status: 'exploring', note: 'Reading and learning. Hands-on work so far is limited to TF-IDF retrieval and text features, in MindForge and Churn Copilot.' },
-  { title: 'Large language models', icon: 'Brain', status: 'exploring', note: 'Reading and learning. Applied use only: a local LLaMA 3.2 in MindForge and a guarded agent in Churn Copilot, evaluated with an offline stub model. No training or live-model evaluation yet.' },
-  { title: 'Computer vision', icon: 'Eye', status: 'exploring', note: 'Reading and learning. Hands-on work so far is limited to image classification through transfer learning.' },
+  { title: 'Machine Learning', icon: 'Cpu', status: 'experience', note: 'Supervised and unsupervised learning, including a tuned XGBoost model with SHAP explanations, and evaluation against simple baselines with walk-forward tests.' },
+  { title: 'Clustering and Data Mining', icon: 'Shapes', status: 'experience', note: 'K-Means as a pre-filter for Apriori association rule mining on a 131,706-row retail dataset (tested on up to 100,000 lines), K-Means color clustering for an image segmentation prototype, and customer segmentation in Churn Copilot.' },
+  { title: 'Deep Learning', icon: 'Network', status: 'experience', note: 'CNNs and LSTMs: pretrained image classifiers fine-tuned for CIFAR and MRI, LSTM models for price and volatility forecasting, and a Keras CNN on MNIST.' },
+  { title: 'Transfer Learning', icon: 'Layers', status: 'experience', note: 'Fine-tuning ResNet-50 and EfficientNet-B3 across five layer-freezing depths and three training-data sizes on CIFAR-10, CIFAR-100 and brain tumor MRI.' },
+  { title: 'Graph Neural Networks', icon: 'Boxes', status: 'experience', note: 'Studied a CNN+GNN architecture with SLIC superpixel graphs during research assistant work at the University of Windsor, and implemented a 2-layer GCN on Cora (about 81% test accuracy) and a CNN on MNIST. Unpublished.' },
+  { title: 'Retrieval-Augmented Generation', icon: 'Database', status: 'experience', note: 'TF-IDF retrieval with a local LLaMA 3.2 model in MindForge, and cited retrieval over support tickets in Churn Copilot.' },
+  { title: 'Natural Language Processing', icon: 'Languages', status: 'exploring', note: 'Reading and learning. Hands-on work so far is limited to TF-IDF retrieval and text features, in MindForge and Churn Copilot.' },
+  { title: 'Large Language Models', icon: 'Brain', status: 'exploring', note: 'Reading and learning. Applied use only: a local LLaMA 3.2 in MindForge and a guarded agent in Churn Copilot, evaluated with an offline stub model. No training or live-model evaluation yet.' },
+  { title: 'Computer Vision', icon: 'Eye', status: 'exploring', note: 'Reading and learning. Hands-on work so far is limited to image classification through transfer learning.' },
 ]
