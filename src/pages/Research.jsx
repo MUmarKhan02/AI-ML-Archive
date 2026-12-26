@@ -1,7 +1,7 @@
-import { Link } from 'react-router-dom'
 import { Cpu, Network, Boxes, Database, Languages, Brain, Shapes, Layers, Eye, ArrowRight } from 'lucide-react'
 import { researchAreas } from '../data/site'
 import { projects, getProject } from '../lib/projects'
+import SpotlightLink from '../components/SpotlightLink'
 
 const icons = { Cpu, Network, Boxes, Database, Languages, Brain, Shapes, Layers, Eye }
 const Stat = ({ n, label }) => <div className="border border-line bg-surface/60 rounded-md px-5 py-4"><p className="font-serif text-3xl text-ink">{n}</p><p className="text-sm text-muted mt-1">{label}</p></div>
@@ -33,7 +33,7 @@ export default function Research() {
               <h3 className="font-serif text-xl leading-snug">{a.title}</h3></div>
             {a.note && <p className="text-muted mt-4">{a.note}</p>}
             {related.length > 0 && <div className="mt-auto pt-5"><p className="text-xs text-muted mb-2">Used in</p>
-              <ul className="flex flex-wrap gap-2">{related.map((p) => <li key={p.slug}><Link to={`/projects/${p.slug}`} className="inline-flex items-center gap-1.5 text-xs text-ink no-underline border border-line hover:border-accent/60 rounded-full px-3 py-1">{p.title}<ArrowRight size={12} /></Link></li>)}</ul></div>}
+              <ul className="flex flex-wrap gap-2">{related.map((p) => <li key={p.slug}><SpotlightLink to={`/projects/${p.slug}`} className="inline-flex items-center gap-1.5 text-xs text-ink no-underline border border-line hover:border-accent/60 rounded-full px-3 py-1">{p.title}<ArrowRight size={12} /></SpotlightLink></li>)}</ul></div>}
           </article>)
       })}</div>
     </section>

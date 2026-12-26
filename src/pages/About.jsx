@@ -10,7 +10,7 @@ export default function About() {
         <span><span className="text-ink">{e.degree}</span><span className="text-muted">, {e.school}</span>{e.detail && <span className="block text-sm text-muted mt-0.5">{e.detail}</span>}</span>
         {e.dates && <span className="text-sm text-muted">{e.dates}</span>}
       </li>))}</ul>
-    <h2 className="font-serif text-3xl mt-12">Research experience</h2>
+    <h2 className="font-serif text-3xl mt-12">Research Experience</h2>
     <ul className="mt-4">{site.experience.map((x) => (
       <li key={x.role + x.dates} className="border-t border-line py-4">
         <div className="flex flex-wrap items-baseline justify-between gap-x-6">

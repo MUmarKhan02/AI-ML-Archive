@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Search, LayoutGrid, List } from 'lucide-react'
 import { projects, allTech } from '../lib/projects'
 import ProjectCard from '../components/ProjectCard'
+import { spotMove } from '../components/SpotlightLink'
 
 const saved = () => { try { return localStorage.getItem('projects-view') } catch { return null } }
 export default function Projects() {
@@ -10,7 +11,7 @@ export default function Projects() {
   const setView = (v) => { setViewState(v); try { localStorage.setItem('projects-view', v) } catch { /* storage unavailable */ } }
   const list = projects.filter((p) => (cat === 'all' || p.category === cat) && (!tech || p.technologies.includes(tech)) &&
     (!q || `${p.title} ${p.description} ${p.technologies.join(' ')}`.toLowerCase().includes(q.toLowerCase())))
-  const chip = (v, l) => <button key={v} onClick={() => setCat(v)} aria-pressed={cat === v} className={`px-4 py-1.5 text-sm rounded-full border ${cat === v ? 'grad-btn text-white border-transparent' : 'border-line text-muted hover:text-ink hover:border-accent/50'}`}>{l}</button>
+  const chip = (v, l) => <button key={v} onClick={() => setCat(v)} aria-pressed={cat === v} onPointerMove={spotMove} className={`spot px-4 py-1.5 text-sm rounded-full border ${cat === v ? 'grad-btn text-white border-transparent' : 'border-line text-muted hover:text-ink hover:border-accent/50'}`}>{l}</button>
   const toggle = (v, Icon, label) => <button key={v} onClick={() => setView(v)} aria-pressed={view === v} aria-label={label} className={`p-1.5 rounded-md ${view === v ? 'grad-btn text-white' : 'text-muted hover:text-ink'}`}><Icon size={17} /></button>
   return (<>
     <title>Projects</title>

@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { ArrowRight, Github, FileText } from 'lucide-react'
 import { Visual } from './Thumb'
 import { CategoryBadge, TypeChip, ctaLabel } from './ProjectChips'
+import SpotlightLink, { spotMove } from './SpotlightLink'
 
 // Technology tags. They are measured and split into evenly filled rows that fit the card: at least two rows once there are four or more tags (so every card matches), and never a lone tag on a row of its own.
 const CHIP = 'whitespace-nowrap shrink-0 text-muted border border-line bg-bg/40 rounded-full py-0.5'
@@ -56,7 +57,7 @@ const Tags = ({ p, compact = false, minRows = 1, maxRows = Infinity }) => {
       : <ul className="flex flex-wrap" style={{ gap }}>{chips(tags)}</ul>}
   </div>
 }
-const Ext = ({ href, icon: I, children }) => <a href={href} className="inline-flex items-center gap-1.5 border border-line hover:border-accent/60 text-ink no-underline rounded-md px-3 py-1.5 text-sm"><I size={14} />{children}</a>
+const Ext = ({ href, icon: I, children }) => <a href={href} target="_blank" rel="noopener noreferrer" onPointerMove={spotMove} className="spot inline-flex items-center gap-1.5 border border-line hover:border-accent/60 text-ink no-underline rounded-md px-3 py-1.5 text-sm"><I size={14} />{children}</a>
 
 // view: 'feature' (home, aligned rows), 'list' (wide rows) or 'grid' (compact cards).
 export default function ProjectCard({ p, view = 'grid' }) {
@@ -72,8 +73,8 @@ export default function ProjectCard({ p, view = 'grid' }) {
         {(p.facts || []).flatMap((f) => [<dt key={f.label} className="text-muted">{f.label}</dt>, <dd key={f.label + 'v'} className="text-ink">{f.value}</dd>])}</dl>
       <div className="px-5 pt-4 content-start"><Tags p={p} compact minRows={2} maxRows={2} /></div>
       <div className="mt-5 px-5 py-4 flex items-center gap-4 border-t border-line/60 text-sm">
-        {p.github && <a href={p.github} aria-label="GitHub repository" className="text-muted hover:text-accent"><Github size={18} /></a>}
-        {p.report && <a href={p.report} aria-label="Report (PDF)" className="text-muted hover:text-accent"><FileText size={18} /></a>}
+        {p.github && <a href={p.github} target="_blank" rel="noopener noreferrer" aria-label="GitHub repository" className="text-muted hover:text-accent"><Github size={18} /></a>}
+        {p.report && <a href={p.report} target="_blank" rel="noopener noreferrer" aria-label="Report (PDF)" className="text-muted hover:text-accent"><FileText size={18} /></a>}
         <Link to={to} className="ml-auto inline-flex items-center gap-1.5 no-underline">{cta} <ArrowRight size={14} /></Link>
       </div>
     </article>)
@@ -87,9 +88,9 @@ export default function ProjectCard({ p, view = 'grid' }) {
         <p className="text-muted max-w-3xl">{p.description}</p>
         <Tags p={p} />
         <div className="flex flex-wrap gap-3 mt-1">
-          <Link to={to} className="grad-btn text-white no-underline rounded-md px-4 py-1.5 text-sm inline-flex items-center gap-1.5">{cta} <ArrowRight size={14} /></Link>
-          {p.github && <Ext href={p.github} icon={Github}>Code on GitHub</Ext>}
-          {p.report && <Ext href={p.report} icon={FileText}>Report (PDF)</Ext>}
+          <SpotlightLink to={to} className="glow-btn grad-btn text-white no-underline rounded-md px-4 py-1.5 text-sm inline-flex items-center gap-1.5 [--spot:rgba(255,255,255,0.28)]">{cta} <ArrowRight size={14} /></SpotlightLink>
+          {p.github && <Ext href={p.github} target="_blank" rel="noopener noreferrer" icon={Github}>Code on GitHub</Ext>}
+          {p.report && <Ext href={p.report} target="_blank" rel="noopener noreferrer" icon={FileText}>Report (PDF)</Ext>}
         </div>
       </div>
     </article>)
@@ -102,8 +103,8 @@ export default function ProjectCard({ p, view = 'grid' }) {
         <p className="text-muted text-sm">{p.description}</p>
         <Tags p={p} minRows={2} maxRows={2} />
         <div className="mt-auto pt-4 flex items-center gap-4 border-t border-line/60 text-sm">
-          {p.github && <a href={p.github} aria-label="GitHub repository" className="text-muted hover:text-accent"><Github size={17} /></a>}
-          {p.report && <a href={p.report} aria-label="Report (PDF)" className="text-muted hover:text-accent"><FileText size={17} /></a>}
+          {p.github && <a href={p.github} target="_blank" rel="noopener noreferrer" aria-label="GitHub repository" className="text-muted hover:text-accent"><Github size={17} /></a>}
+          {p.report && <a href={p.report} target="_blank" rel="noopener noreferrer" aria-label="Report (PDF)" className="text-muted hover:text-accent"><FileText size={17} /></a>}
           {p.date && <span className="text-muted">{p.date}</span>}
           <Link to={to} className="ml-auto inline-flex items-center gap-1.5 no-underline">{cta} <ArrowRight size={14} /></Link>
         </div>

@@ -6,6 +6,7 @@ import { projects, getProject } from '../lib/projects'
 import * as mdx from '../components/mdx'
 import { CategoryBadge, TypeChip, isApp } from '../components/ProjectChips'
 import NotFound from './NotFound'
+import SpotlightLink from '../components/SpotlightLink'
 
 export default function ProjectPage() {
   const { slug } = useParams(); const p = getProject(slug)
@@ -37,7 +38,7 @@ export default function ProjectPage() {
   return (<>
     <title>{p.title}</title><meta name="description" content={p.description} />
     <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
-      <Link to="/projects" className="inline-flex items-center gap-2 border border-line hover:border-accent/60 text-ink no-underline rounded-full px-4 py-1.5 text-sm"><ArrowLeft size={14} />All projects</Link>
+      <SpotlightLink to="/projects" className="inline-flex items-center gap-2 border border-line hover:border-accent/60 text-ink no-underline rounded-full px-4 py-1.5 text-sm"><ArrowLeft size={14} />All Projects</SpotlightLink>
       <nav aria-label="Breadcrumb" className="text-sm text-muted"><Link to="/projects">Projects</Link> / <span>{p.title}</span></nav>
     </div>
     <header className="mt-6 max-w-3xl">
@@ -45,9 +46,9 @@ export default function ProjectPage() {
       <h1 className="font-serif text-4xl sm:text-5xl font-medium leading-tight">{p.title}</h1>
       <p className="mt-4 text-lg text-muted">{p.description}</p>
       <p className="mt-4 flex flex-wrap gap-5 text-sm">
-        {p.github && <a href={p.github} className="inline-flex items-center gap-1.5"><Github size={16} />{app ? 'Source code' : 'Repository'}</a>}
-        {p.report && <a href={p.report} className="inline-flex items-center gap-1.5"><FileText size={16} />Report (PDF)</a>}
-        {p.demo && <a href={p.demo} className="inline-flex items-center gap-1.5"><Play size={16} />Watch demo</a>}
+        {p.github && <a href={p.github} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5"><Github size={16} />{app ? 'Source Code' : 'Repository'}</a>}
+        {p.report && <a href={p.report} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5"><FileText size={16} />Report (PDF)</a>}
+        {p.demo && <a href={p.demo} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5"><Play size={16} />Watch Demo</a>}
       </p>
       {p.facts?.length > 0 && <dl className="mt-6 grid sm:grid-cols-3 gap-px bg-line border border-line rounded-md overflow-hidden">{p.facts.map((f) => (
         <div key={f.label} className="bg-surface/90 px-4 py-3"><dt className="text-xs text-muted">{f.label}</dt><dd className="text-sm text-ink mt-0.5">{f.value}</dd></div>))}</dl>}
@@ -59,16 +60,16 @@ export default function ProjectPage() {
     </div>
     <nav aria-label="More projects" className="mt-16 border-t border-line pt-8">
       <div className="grid sm:grid-cols-2 gap-4">
-        <Link to={`/projects/${prev.slug}`} className="group flex flex-col gap-2 rounded-lg border border-line bg-surface/80 p-5 no-underline transition-colors hover:border-accent/60 focus-visible:border-accent/60">
+        <SpotlightLink to={`/projects/${prev.slug}`} className="group flex flex-col gap-2 rounded-lg border border-line bg-surface/80 p-5 no-underline transition-colors hover:border-accent/60 focus-visible:border-accent/60">
           <span className="inline-flex items-center gap-1.5 text-xs uppercase tracking-widest text-muted"><ArrowLeft size={14} className="transition-transform group-hover:-translate-x-1" />Previous project</span>
           <span className="font-serif text-xl leading-snug text-ink">{prev.title}</span>
-        </Link>
-        <Link to={`/projects/${next.slug}`} className="group flex flex-col gap-2 rounded-lg border border-line bg-surface/80 p-5 no-underline transition-colors hover:border-accent/60 focus-visible:border-accent/60 sm:items-end sm:text-right">
+        </SpotlightLink>
+        <SpotlightLink to={`/projects/${next.slug}`} className="group flex flex-col gap-2 rounded-lg border border-line bg-surface/80 p-5 no-underline transition-colors hover:border-accent/60 focus-visible:border-accent/60 sm:items-end sm:text-right">
           <span className="inline-flex items-center gap-1.5 text-xs uppercase tracking-widest text-muted">Next project<ArrowRight size={14} className="transition-transform group-hover:translate-x-1" /></span>
           <span className="font-serif text-xl leading-snug text-ink">{next.title}</span>
-        </Link>
+        </SpotlightLink>
       </div>
-      <p className="mt-6 text-center text-sm"><Link to="/projects" className="inline-flex items-center gap-2 border border-line hover:border-accent/60 text-ink no-underline rounded-full px-4 py-1.5">All projects</Link></p>
+      <p className="mt-6 text-center text-sm"><SpotlightLink to="/projects" className="inline-flex items-center gap-2 border border-line hover:border-accent/60 text-ink no-underline rounded-full px-4 py-1.5">All Projects</SpotlightLink></p>
     </nav>
   </>)
 }
