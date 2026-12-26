@@ -96,7 +96,7 @@ Choosing a horizon (1W, 2W or 1M) and pressing Train & predict trains the models
 
 ## Background
 
-The project began as a React app that used an LLM API to search for prices. It was labelled CNN+LSTM, but its training loss curve was random numbers rather than a trained network. It was rebuilt with real data and real models: a React (Next.js) front end and a Python (FastAPI) model service. This archive entry covers the rebuilt version, with the app first and the experiments as the research behind it.
+An earlier prototype used an LLM API for prices and had no trained model. It was rebuilt with real data and real models: a React (Next.js) front end and a Python (FastAPI) model service. This archive entry covers the rebuilt version, with the app first and the experiments as the research behind it.
 
 ## Screens
 
@@ -145,24 +145,6 @@ The project began as a React app that used an LLM API to search for prices. It w
   n={7}
   caption="No change on BTC. In the backtest, the gradient boosting strategy ends well behind buy and hold."
 />
-
-## Run it
-
-```bash
-pip install -r ml/requirements.txt
-pip install torch                 # for the LSTM
-python ml/train_lstm.py           # once
-python -m uvicorn api:app --app-dir ml --port 8000
-```
-
-In a second terminal:
-
-```bash
-npm install
-npm run dev
-```
-
-Then open http://localhost:3000. No API keys are needed.
 
 ## Research behind the app
 
@@ -289,7 +271,7 @@ Hypothesis: more training data and market inputs would help. Values are MAE.
   caption="The same experiment on the held-out year."
 />
 
-Market inputs made development results worse. The one held-out “win” (crypto ridge, 0.0635 against 0.0637) is too small to mean anything. In development, direction accuracy was about 49 to 52%, while always guessing “up” scored 57% on stocks and 49% on crypto.
+Market inputs made development results worse. The few held-out wins, such as crypto ridge (0.0635 against 0.0637), are too small to mean anything. In development, direction accuracy was about 49 to 52%, while always guessing “up” scored 57% on stocks and 49% on crypto.
 
 A useful check: on pure random noise, one model still “beat” no change on 3 of 3 tickers by a tiny margin, so very small gains were not trusted.
 
@@ -417,3 +399,21 @@ GARCH also targets average variance, while the score is on log volatility, so a 
   n={18}
   caption="Scripts that reproduce each experiment."
 />
+
+## Run it
+
+```bash
+pip install -r ml/requirements.txt
+pip install torch                 # for the LSTM
+python ml/train_lstm.py           # once
+python -m uvicorn api:app --app-dir ml --port 8000
+```
+
+In a second terminal:
+
+```bash
+npm install
+npm run dev
+```
+
+Then open http://localhost:3000. No API keys are needed.

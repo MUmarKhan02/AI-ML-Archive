@@ -1,6 +1,6 @@
 ---
 title: "Graph Neural Networks and Superpixels"
-description: "Research assistant work at the University of Windsor: a study of superpixel-based CNN+GNN image classification, with background notes, small experiments and presentations. Exploratory, not a finished study."
+description: "Research assistant work on superpixel-based CNN+GNN image classification: notes, small experiments and presentations."
 category: academic
 status: Exploratory
 visual: grid
@@ -41,11 +41,9 @@ import runOutputs from "./images/run-outputs.webp";
 This is a collection and not a single project. It gathers the background study, small experiments and presentations from my time as a research assistant at the University of Windsor, supporting a PhD student’s research on using superpixels in graph neural networks. I started in April 2023 as an undergraduate, stayed on after finishing my B.S. in April 2024 to keep working on it, and left in November 2024 once my master’s was confirmed for January 2025.
 
 <Callout title="Read this first">
-  This is exploratory work, not a finished study. I left before the project
-  concluded to focus on my master’s. The results quoted from the paper are the
-  authors’, not mine, and I did not reproduce them. The slides and notes reuse
-  text, figures and excerpts from other sources, which belong to their original
-  authors.
+  This is exploratory work, not a finished study, and I left before the project
+  concluded. The results quoted from the paper are the authors’, not mine, and I
+  did not reproduce them.
 </Callout>
 
 ## The research question
@@ -108,7 +106,7 @@ My notes follow the argument for why graphs need their own kind of network. CNNs
 - **No fixed order.** A convolution slides a filter over a grid in a set order, and its dot product is order sensitive. The nodes of a graph have no canonical order, so they behave as a set, and shuffling them should not change the result.
 - **Adjacency matrix.** A graph is written as an adjacency matrix A beside a feature matrix X with one row per node. Multiplying A by X sums each node’s neighbours’ features, and normalizing A turns that sum into an average.
 - **Aggregation.** The core idea of a GNN is that a node is updated from its neighbours, and the neighbourhood is something you define.
-- **A link back to CNNs.** With a single Gaussian filter, a CNN behaves like a GNN with fixed weights followed by a fully connected layer. It only blurs the image, but it is the simplest GNN.
+- **A link back to CNNs.** A convolution with a fixed Gaussian filter works like a very simple GNN: each pixel becomes a weighted average of its neighbours, with weights that aren’t learned.
 
 ## Warm-up sketches
 
@@ -177,7 +175,7 @@ These are short scripts written to understand the building blocks the paper rest
 - **Exploratory only.** I did not train the paper’s hybrid model or reproduce its results, and I left before the project concluded.
 - **Different data.** Cora is a citation network and not image data, so the GCN experiment shows how graph convolution works and not how it performs on superpixels.
 - **Scores are not comparable.** The MLP and the CNN use different datasets, so their numbers cannot be compared with each other.
-- **The MLP is an underfit baseline.** It trained for only 10 iterations, and its inputs were divided by 255 although this digits dataset only ranges from 0 to 16, so 58.9% says little about what an MLP can do here.
+- **The MLP is an underfit baseline.** It trained for only 10 iterations, and its inputs were divided by 255 although this digits dataset only ranges from 0 to 16, so 58.9% says little about what an MLP can do here. The fix is to divide by 16 and train for longer.
 - **The CNN was not tested.** Only training accuracy was recorded.
 - **Course-style code.** The scripts are short learning exercises and have no tuning or repeated runs.
 - **Borrowed material.** Parts of the slides and notes reuse figures, tables and text from the paper and other sources, credited to their original authors.

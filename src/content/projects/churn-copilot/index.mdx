@@ -54,7 +54,8 @@ Churn Copilot is an end-to-end churn project on the public IBM Telco dataset. It
 <Callout title="Read this first">
   The support tickets are simulated, and the assistant’s numbers (22 of 24
   cases, 180 of 300 guardrail catches) were measured with an offline stub model,
-  not a live LLM. The service has not been deployed publicly.
+  not a live LLM, so no live-model accuracy is claimed. The service has not been
+  deployed publicly.
 </Callout>
 
 ## How it works
@@ -104,6 +105,8 @@ Using the model turns a contact-everyone policy at about -$19k into roughly +$20
   n={4}
   caption="Net value by contact threshold."
 />
+
+The 0.41 threshold is the logistic regression baseline’s own best threshold. The production XGBoost model uses 0.37.
 
 ## Model comparison
 
@@ -191,7 +194,7 @@ The audit covers gender, senior-citizen status and partner status, using out-of-
 - **Gender:** no meaningful gap (flag rate 31.2% vs 30.3%).
 - **Seniors and customers without a partner** are flagged about twice as often. Part of this is real, because their churn rates are higher, and probabilities are calibrated within each group. But false-positive rates are also higher, so more of their offers are wasted.
 - **Mitigation 1, removing the three sensitive columns:** accuracy barely moved (ROC-AUC 0.850 to 0.849) but the gaps stayed, because other features carry the same signal. Not relied on as a fix.
-- **Mitigation 2, a separate threshold per group:** matching senior recall needs a threshold of about 0.24 for non-seniors, and it cut total net value from about $110k to about $100k (roughly 9%). It also uses senior status directly in the decision. Not adopted.
+- **Mitigation 2, a separate threshold per group:** matching senior recall needs a threshold of about 0.24 for non-seniors, and it cut total net value across all 7,043 customers (not just the 1,409 test set) from about $110k to about $100k (roughly 9%). It also uses senior status directly in the decision. Not adopted.
 - **Decision:** one threshold (0.37) for everyone, with a person reviewing every campaign list, and monthly monitoring of flag rate and recall by group. The model card records the intended use, out-of-scope uses and limits.
 
 ## Text features and simulated tickets
@@ -220,14 +223,9 @@ The assistant retrieves support tickets, drafts a retention brief for one custom
 
 It runs offline by default. Without an API key it uses a keyword-rule stub model, so everything is free and repeatable, and setting `ANTHROPIC_API_KEY` switches it to a live model.
 
-<Callout title="Evaluation caveats">
-  Evaluated with the offline stub model on simulated tickets. No live-model
-  accuracy is claimed.
-</Callout>
-
 - **24 labelled cases:** 22 pass (92%, 95% interval 79% to 100%). One case is worth about 4 points, so this is indicative only.
 - **Two refusals:** two rephrased questions are refused because the stub planner only knows fixed keywords. A real model must be evaluated with the same cases before any claim.
-- **Guardrails:** an allow-list, a one-customer rule, number and citation checks and a step limit turned 180 of 300 rule-breaking texts from a deliberately faulty writer into 0 delivered. The 180 is set by the test’s failure schedule.
+- **Guardrails:** an allow-list, a one-customer rule, number and citation checks and a step limit. A deliberately faulty writer produced 300 texts, 180 of them rule-breaking. The guardrails caught all 180, so none were delivered. The 180 is set by the test’s failure schedule.
 
 ## The service
 
@@ -273,5 +271,5 @@ Then open http://127.0.0.1:8000/docs for the interactive API docs. To run it in 
 - **Simulated tickets.** Every text result describes the pipeline, not real customers.
 - **Stub-only assistant evaluation.** It was run on 24 cases with an offline stub model.
 - **Not deployed.** There is no authentication, rate limiting or HTTPS built in, and drift results come from simulated shifts.
-- **Sensitive logs.** The audit and request logs hold customer IDs, questions and model inputs, so they should be treated as personal data.
+- **Sensitive logs.** The assistant’s audit log holds customer IDs and questions, and the service’s request log holds model inputs, so both should be treated as sensitive data.
 - **Model files can run code.** Only load joblib files you created.

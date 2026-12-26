@@ -39,8 +39,9 @@ MindForge is a fully local AI study and research suite, with no API keys and no 
 />
 
 <Callout title="Runs locally, by design">
-  MindForge is not a hosted service. Ollama depends on a local GPU, so I kept
-  the app on your own machine on purpose.
+  MindForge is not a hosted service. Ollama runs LLaMA 3.2 on your own hardware,
+  and it is much faster with a GPU, so I kept the app on your own machine on
+  purpose.
 </Callout>
 
 ## Demo
@@ -164,5 +165,5 @@ On Windows, double-click `MindForge.bat` in the repo root instead. It starts Oll
 
 ## Limitations
 
-- **Local only.** Ollama needs a local GPU, so the app cannot run as a public service.
+- **Local only.** The model runs on your own hardware, and a GPU makes it much faster, so hosting it publicly would mean paying for a GPU server.
 - **Keyword retrieval.** TF-IDF matches on words rather than meaning, so it can miss passages that use different wording.

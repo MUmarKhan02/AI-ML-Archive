@@ -25,11 +25,14 @@ export default function About() {
     <ul className="mt-4">{site.skills.map((g) => (
       <li key={g.group} className="border-t border-line py-3 sm:grid sm:grid-cols-[200px_1fr] sm:gap-x-6">
         <span className="text-ink">{g.group}</span>
-        <span className="block mt-1 sm:mt-0 text-muted">{g.items.map((s, i) => (
-          <span key={s} className="inline-block">{s}{i < g.items.length - 1 && <span aria-hidden="true" className="mx-2 text-violet">·</span>}</span>))}</span>
+        <span className="block mt-1 sm:mt-0 overflow-hidden text-muted">
+          {/* Each dot sits left of its item; the row's negative margin clips the dot that starts a line. */}
+          <span className="flex flex-wrap -ml-5">{g.items.map((s) => (
+            <span key={s} className="relative pl-5"><span aria-hidden="true" className="absolute left-0 w-5 text-center text-violet">·</span>{s}</span>))}</span>
+        </span>
       </li>))}</ul>
     <h2 className="font-serif text-3xl mt-12">Links</h2>
-    <ul className="mt-6 flex flex-col gap-6 sm:flex-row sm:gap-0">{[['GitHub', site.github], ['LinkedIn', site.linkedin], ['Portfolio', site.portfolio]].filter(([, url]) => url).map(([label, url], i) => (
+    <ul className="mt-6 flex flex-col gap-6 sm:flex-row sm:gap-0">{[['GitHub', site.github], ['Portfolio', site.portfolio], ['LinkedIn', site.linkedin]].filter(([, url]) => url).map(([label, url], i) => (
       <li key={label} className={`sm:px-7 ${i === 0 ? 'sm:pl-0' : 'sm:border-l sm:border-line'}`}>
         <a href={url} target="_blank" rel="noopener noreferrer" className="group inline-block pb-2 no-underline">
           <span className="flex items-center gap-2 text-lg text-ink">{label}<ArrowUpRight size={16} aria-hidden="true" className="text-accent transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" /></span>

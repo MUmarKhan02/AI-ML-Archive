@@ -1,7 +1,7 @@
 import { useEffect, useState, useRef } from 'react'
 import { useParams, Link } from 'react-router-dom'
 import { MDXProvider } from '@mdx-js/react'
-import { Github, FileText, Play, ArrowLeft } from 'lucide-react'
+import { Github, FileText, Play, ArrowLeft, ArrowRight } from 'lucide-react'
 import { projects, getProject } from '../lib/projects'
 import * as mdx from '../components/mdx'
 import { CategoryBadge, TypeChip, isApp } from '../components/ProjectChips'
@@ -32,7 +32,8 @@ export default function ProjectPage() {
   }, [Body])
   if (!p) return <NotFound />
   const app = isApp(p)
-  const i = projects.indexOf(p), prev = projects[i - 1], next = projects[i + 1]
+  // Wraps around at both ends, so the first and last projects still get two cards.
+  const i = projects.indexOf(p), n = projects.length, prev = projects[(i - 1 + n) % n], next = projects[(i + 1) % n]
   return (<>
     <title>{p.title}</title><meta name="description" content={p.description} />
     <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
@@ -56,10 +57,18 @@ export default function ProjectPage() {
       {toc.length > 0 && <aside className="hidden lg:block"><nav aria-label="Contents" className="sticky top-24 text-sm"><p className="text-muted mb-3">On this page</p>
         <ol className="space-y-2">{toc.map((t) => <li key={t.id}><a href={`#${t.id}`} className={`no-underline ${active === t.id ? 'text-ink' : 'text-muted hover:text-ink'}`}>{t.text}</a></li>)}</ol></nav></aside>}
     </div>
-    <nav className="mt-16 border-t border-line pt-6 flex flex-wrap items-center justify-between gap-4 text-sm">
-      {prev ? <Link to={`/projects/${prev.slug}`}>Previous: {prev.title}</Link> : <span />}
-      <Link to="/projects" className="inline-flex items-center gap-2 border border-line hover:border-accent/60 text-ink no-underline rounded-full px-4 py-1.5 text-sm"><ArrowLeft size={14} />Back to all projects</Link>
-      {next ? <Link to={`/projects/${next.slug}`}>Next: {next.title}</Link> : <span />}
+    <nav aria-label="More projects" className="mt-16 border-t border-line pt-8">
+      <div className="grid sm:grid-cols-2 gap-4">
+        <Link to={`/projects/${prev.slug}`} className="group flex flex-col gap-2 rounded-lg border border-line bg-surface/80 p-5 no-underline transition-colors hover:border-accent/60 focus-visible:border-accent/60">
+          <span className="inline-flex items-center gap-1.5 text-xs uppercase tracking-widest text-muted"><ArrowLeft size={14} className="transition-transform group-hover:-translate-x-1" />Previous project</span>
+          <span className="font-serif text-xl leading-snug text-ink">{prev.title}</span>
+        </Link>
+        <Link to={`/projects/${next.slug}`} className="group flex flex-col gap-2 rounded-lg border border-line bg-surface/80 p-5 no-underline transition-colors hover:border-accent/60 focus-visible:border-accent/60 sm:items-end sm:text-right">
+          <span className="inline-flex items-center gap-1.5 text-xs uppercase tracking-widest text-muted">Next project<ArrowRight size={14} className="transition-transform group-hover:translate-x-1" /></span>
+          <span className="font-serif text-xl leading-snug text-ink">{next.title}</span>
+        </Link>
+      </div>
+      <p className="mt-6 text-center text-sm"><Link to="/projects" className="inline-flex items-center gap-2 border border-line hover:border-accent/60 text-ink no-underline rounded-full px-4 py-1.5">All projects</Link></p>
     </nav>
   </>)
 }

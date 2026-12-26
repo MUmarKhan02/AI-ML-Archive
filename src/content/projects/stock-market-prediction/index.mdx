@@ -1,10 +1,10 @@
 ---
 title: Stock Market Analysis and Prediction
-description: "LSTM vs SVM on S&P 500: 56.6% LSTM direction accuracy against a 55.7% up-day baseline."
+description: "LSTM vs SVM on the S&P 500. The best LSTM called direction only slightly better than always guessing up (56.6% vs 55.7%)."
 category: academic
 visual: chart
 thumbnail: ./images/lstm-regression-best.webp
-technologies: [Python, TensorFlow/Keras, scikit-learn, LSTM, SVM, WEKA]
+technologies: [Python, TensorFlow, Keras, scikit-learn, LSTM, SVM, WEKA]
 featured: false
 date: "April 2025"
 github: https://github.com/MUmarKhan02/Stock-Market-Analysis-Prediction
@@ -30,14 +30,15 @@ import svmBest from "./images/svm-linear-best.webp";
 
 ## Overview
 
-This project compares two model families on S&P 500 data: Long Short-Term Memory (LSTM) networks and Support Vector Machines (SVM). Each is tested on two tasks, regression on the closing price and classification of whether the market moves up or down. It was a course project for CSC 5800 (Machine Learning) at Wayne State University, written up in April 2025.
+This project compares two model families on S&P 500 data: Long Short-Term Memory (LSTM) networks and Support Vector Machines (SVM). Each is tested on two tasks, regression on the closing price and classification of whether the market moves up or down. It was a solo course project for CSC 5800 (Machine Learning) at Wayne State University, written up in April 2025.
 
 The experiments cover feature engineering, hyperparameter search, and evaluation with regression metrics (RMSE, MAE, R²) and classification metrics (accuracy, precision, recall, F1, confusion matrices).
 
 <Callout title="Evaluation note">
   The final report lists 99.1% SVM accuracy. That run used same-day features, so
-  it isn’t a true forecast. With that leak removed, next-day accuracy is about
-  56%.
+  it isn’t a true forecast, and the other SVM classification scores below (87.7%
+  to 97.7%) deserve the same caution. The LSTM’s 56.6% is the more realistic
+  figure, and it barely beats always guessing up (55.7%).
 </Callout>
 
 ## Dataset
@@ -343,7 +344,7 @@ This table should not be read as a controlled comparison.
 
 - **Different scales.** The LSTM’s RMSE and MAE are on a normalized price scale and the SVM’s are on raw index points, so 0.0452 against 3.8805 says nothing about which is more accurate.
 - **Different datasets.** Classification for both models used a derived Up/Down dataset, and the report notes the regression and classification runs were separate programs.
-- **Leakage.** A 99.1% accuracy and a near-perfect price overlay on a market series are what same-day information leaking into the features looks like. See the evaluation note at the top. A model that only has information from before the prediction day cannot be expected to score that high.
+- **Leakage.** A 99.1% accuracy and a near-perfect price overlay on a market series are what same-day information leaking into the features looks like. See the evaluation note at the top. A model that only has information from before the prediction day cannot be expected to score that high. The other SVM classification scores in this report, 87.7% to 91.5% in WEKA and 96.7% to 97.7% in scikit-learn, are in the same range and should be read with the same caution.
 - **Time-series evaluation.** Chronological train and test separation is essential here, and a single split is a thin basis for ranking the models.
 
 ## Conclusion
